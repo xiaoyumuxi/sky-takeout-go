@@ -14,7 +14,7 @@ func LoadConfig() AppConfig {
 	return AppConfig{
 		PostgresDSN: getEnv(
 			"POSTGRES_DSN",
-			"host=127.0.0.1 user=postgres password=123456 dbname=sky_takeout_go port=5432 sslmode=disable TimeZone=Asia/Shanghai",
+			"host=127.0.0.1 user=postgres password=postgres dbname=sky_takeout_go port=5432 sslmode=disable TimeZone=Asia/Shanghai",
 		),
 		JWTSecret: getEnv(
 			"JWT_SECRET",

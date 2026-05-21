@@ -18,3 +18,12 @@ type EmployeeSaveDTO struct {
 	Sex      string `json:"sex"`
 	IDNumber string `json:"idNumber"`
 }
+
+type EmployeeUpdateDTO struct {
+	ID       int64  `json:"id" binding:"required"`
+	Username string `json:"username"`
+	Name     string `json:"name"`
+	Phone    string `json:"phone"`
+	Sex      string `json:"sex"`
+	IDNumber string `json:"idNumber"`
+}

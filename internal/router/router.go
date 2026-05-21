@@ -33,6 +33,7 @@ func SetupRouter() *gin.Engine {
 		employee := admin.Group("/employee")
 		{
 			employee.POST("/login", employeeController.Login)
+			employee.POST("/logout", employeeController.Logout)
 		}
 
 		authAdmin := admin.Group("")
@@ -42,19 +43,10 @@ func SetupRouter() *gin.Engine {
 			{
 				authEmployee.GET("/page", employeeController.Page)
 				authEmployee.POST("", employeeController.Save)
+				authEmployee.GET("/:id", employeeController.GetByID)
+				authEmployee.PUT("", employeeController.Update)
+				authEmployee.POST("/status/:status", employeeController.UpdateStatus)
 			}
-
-			authAdmin.GET("/test", func(c *gin.Context) {
-				employeeID, _ := c.Get("employeeId")
-				username, _ := c.Get("username")
-
-				c.JSON(200, gin.H{
-					"code":       1,
-					"message":    "success",
-					"employeeId": employeeID,
-					"username":   username,
-				})
-			})
 		}
 	}
 

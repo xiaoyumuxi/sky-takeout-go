@@ -3,6 +3,7 @@ package repository
 import (
 	"errors"
 	"sky-takeout-go/internal/model"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -72,4 +73,42 @@ func (r *EmployeeRepository) ExistsByUsername(username string) (bool, error) {
 
 func (r *EmployeeRepository) Save(employee *model.Employee) error {
 	return r.db.Create(employee).Error
+}
+
+func (r *EmployeeRepository) FindByID(id int64) (*model.Employee, error) {
+	var employee model.Employee
+
+	err := r.db.Where("id = ?", id).First(&employee).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errors.New("员工不存在")
+		}
+		return nil, err
+	}
+
+	return &employee, nil
+}
+
+func (r *EmployeeRepository) Update(employee *model.Employee) error {
+	return r.db.Model(&model.Employee{}).
+		Where("id = ?", employee.ID).
+		Updates(map[string]interface{}{
+			"username":    employee.Username,
+			"name":        employee.Name,
+			"phone":       employee.Phone,
+			"sex":         employee.Sex,
+			"id_number":   employee.IDNumber,
+			"update_time": employee.UpdateTime,
+			"update_user": employee.UpdateUser,
+		}).Error
+}
+
+func (r *EmployeeRepository) UpdateStatus(id int64, status int, updateUser int64) error {
+	return r.db.Model(&model.Employee{}).
+		Where("id = ?", id).
+		Updates(map[string]interface{}{
+			"status":      status,
+			"update_time": time.Now(),
+			"update_user": updateUser,
+		}).Error
 }

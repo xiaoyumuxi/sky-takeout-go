@@ -4,6 +4,7 @@ import (
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/service"
 	"sky-takeout-go/pkg/response"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -92,5 +93,80 @@ func (ec *EmployeeController) Save(c *gin.Context) {
 		return
 	}
 
+	response.Success(c, nil)
+}
+
+func (ec *EmployeeController) GetByID(c *gin.Context) {
+	idStr := c.Param("id")
+
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		response.Error(c, "员工ID错误")
+		return
+	}
+
+	employee, err := ec.employeeService.GetByID(id)
+	if err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, employee)
+}
+
+func (ec *EmployeeController) Update(c *gin.Context) {
+	var req dto.EmployeeUpdateDTO
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, "参数错误")
+		return
+	}
+
+	currentUserID, ok := getCurrentEmployeeID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	if err := ec.employeeService.Update(req, currentUserID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}
+
+func (ec *EmployeeController) UpdateStatus(c *gin.Context) {
+	statusStr := c.Param("status")
+	idStr := c.Query("id")
+
+	status, err := strconv.Atoi(statusStr)
+	if err != nil {
+		response.Error(c, "状态参数错误")
+		return
+	}
+
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		response.Error(c, "员工ID错误")
+		return
+	}
+
+	currentUserID, ok := getCurrentEmployeeID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	if err := ec.employeeService.UpdateStatus(id, status, currentUserID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}
+
+func (ec *EmployeeController) Logout(c *gin.Context) {
+	// todo: 没有redis来保存登录状态，目前是mock出来的
 	response.Success(c, nil)
 }

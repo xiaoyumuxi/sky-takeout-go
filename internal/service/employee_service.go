@@ -98,3 +98,37 @@ func (s *EmployeeService) Save(req dto.EmployeeSaveDTO, currentUserID int64) err
 
 	return nil
 }
+
+func (s *EmployeeService) GetByID(id int64) (*model.Employee, error) {
+	return s.employeeRepository.FindByID(id)
+}
+
+func (s *EmployeeService) Update(req dto.EmployeeUpdateDTO, currentUserID int64) error {
+	employee, err := s.employeeRepository.FindByID(req.ID)
+	if err != nil {
+		return err
+	}
+
+	employee.Username = req.Username
+	employee.Name = req.Name
+	employee.Phone = req.Phone
+	employee.Sex = req.Sex
+	employee.IDNumber = req.IDNumber
+	employee.UpdateTime = time.Now()
+	employee.UpdateUser = currentUserID
+
+	return s.employeeRepository.Update(employee)
+}
+
+func (s *EmployeeService) UpdateStatus(id int64, status int, currentUserID int64) error {
+	if status != 0 && status != 1 {
+		return errors.New("状态参数非法，必须是0(禁用)或者1(启用)")
+	}
+
+	_, err := s.employeeRepository.FindByID(id)
+	if err != nil {
+		return err
+	}
+
+	return s.employeeRepository.UpdateStatus(id, status, currentUserID)
+}

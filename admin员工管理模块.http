@@ -19,13 +19,6 @@ Content-Type: application/json
   "password": "111111"
 }
 
-### 不带 token 访问后台接口，应该失败
-GET http://localhost:8080/admin/test
-
-### 带 token 访问后台接口
-GET http://localhost:8080/admin/test
-Authorization:  # 这里换成你登录返回的token
-
 ### 新增员工
 POST http://localhost:8080/admin/employee
 Content-Type: application/json
@@ -42,3 +35,28 @@ Authorization: # 这里换成你的token
 ### 员工分页查询
 GET http://localhost:8080/admin/employee/page?page=1&pageSize=10&name=
 Authorization: # 这里换成你的token
+
+### 修改员工
+PUT http://localhost:8080/admin/employee
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "id": 2,
+  "username": "zhangsan",
+  "name": "张三改",
+  "phone": "13811112222",
+  "sex": "男",
+  "idNumber": "110101199901010011"
+}
+
+### 禁用员工
+POST http://localhost:8080/admin/employee/status/0?id=2
+Authorization: # 这里换成token
+
+### 启用员工
+POST http://localhost:8080/admin/employee/status/1?id=2
+Authorization: # 这里换成token
+
+### 退出登录
+POST http://localhost:8080/admin/employee/logout
