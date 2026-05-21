@@ -6,6 +6,10 @@ type AppConfig struct {
 	PostgresDSN             string
 	JWTSecret               string
 	EmployeeDefaultPassword string
+
+	RedisAddr     string
+	RedisPassword string
+	RedisDB       string
 }
 
 var Cfg = LoadConfig()
@@ -24,6 +28,9 @@ func LoadConfig() AppConfig {
 			"EMPLOYEE_DEFAULT_PASSWORD",
 			"123456",
 		),
+		RedisAddr:     getEnv("REDIS_ADDR", "127.0.0.1:6379"),
+		RedisPassword: getEnv("REDIS_PASSWORD", ""),
+		RedisDB:       getEnv("REDIS_DB", "0"),
 	}
 }
 

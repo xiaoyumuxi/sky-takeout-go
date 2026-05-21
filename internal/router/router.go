@@ -14,6 +14,7 @@ func SetupRouter() *gin.Engine {
 	r := gin.Default()
 
 	db := database.InitPostgres()
+	database.InitRedis()
 
 	// DTO层->Service层->Controller层，这样的三级注入的，是和请求传入的顺序反过来的，而且对应的构造函数也需要进行修改
 	employeeRepository := repository.NewEmployeeRepository(db)
@@ -33,7 +34,6 @@ func SetupRouter() *gin.Engine {
 		employee := admin.Group("/employee")
 		{
 			employee.POST("/login", employeeController.Login)
-			employee.POST("/logout", employeeController.Logout)
 		}
 
 		authAdmin := admin.Group("")
@@ -46,6 +46,7 @@ func SetupRouter() *gin.Engine {
 				authEmployee.GET("/:id", employeeController.GetByID)
 				authEmployee.PUT("", employeeController.Update)
 				authEmployee.POST("/status/:status", employeeController.UpdateStatus)
+				authEmployee.POST("/logout", employeeController.Logout)
 			}
 		}
 	}

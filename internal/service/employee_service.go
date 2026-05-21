@@ -1,8 +1,11 @@
 package service
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"sky-takeout-go/internal/config"
+	"sky-takeout-go/internal/database"
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
@@ -24,19 +27,34 @@ func NewEmployeeService(employeeRepository *repository.EmployeeRepository) *Empl
 }
 
 func (s *EmployeeService) Login(req dto.EmployeeLoginDTO) (*vo.EmployeeLoginVO, error) {
-	if req.Username != "admin" || req.Password != "123456" {
+	employee, err := s.employeeRepository.FindByUsername(req.Username)
+	if err != nil {
 		return nil, errors.New("用户名或密码错误")
 	}
 
-	token, err := jwtUtil.GenerateToken(1, req.Username)
+	if !password.Matches(req.Password, employee.Password) {
+		return nil, errors.New("用户名或密码错误")
+	}
+
+	if employee.Status == 0 {
+		return nil, errors.New("账号已被禁用")
+	}
+
+	token, err := jwtUtil.GenerateToken(employee.ID, employee.Username)
 	if err != nil {
 		return nil, errors.New("token生成失败")
 	}
 
+	key := fmt.Sprintf("admin:token:%d", employee.ID)
+	err = database.RedisClient.Set(context.Background(), key, token, 24*time.Hour).Err()
+	if err != nil {
+		return nil, errors.New("登录状态保存失败")
+	}
+
 	return &vo.EmployeeLoginVO{
-		ID:       1,
-		UserName: "admin",
-		Name:     "管理员",
+		ID:       employee.ID,
+		UserName: employee.Username,
+		Name:     employee.Name,
 		Token:    token,
 	}, nil
 }

@@ -1,6 +1,9 @@
 package controller
 
 import (
+	"context"
+	"fmt"
+	"sky-takeout-go/internal/database"
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/service"
 	"sky-takeout-go/pkg/response"
@@ -167,6 +170,18 @@ func (ec *EmployeeController) UpdateStatus(c *gin.Context) {
 }
 
 func (ec *EmployeeController) Logout(c *gin.Context) {
-	// todo: 没有redis来保存登录状态，目前是mock出来的
+	currentUserID, ok := getCurrentEmployeeID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	key := fmt.Sprintf("admin:token:%d", currentUserID)
+
+	if err := database.RedisClient.Del(context.Background(), key).Err(); err != nil {
+		response.Error(c, "退出登录失败")
+		return
+	}
+
 	response.Success(c, nil)
 }
