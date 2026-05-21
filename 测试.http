@@ -41,3 +41,4 @@ Authorization: # 这里换成你的token
 
 ### 员工分页查询
 GET http://localhost:8080/admin/employee/page?page=1&pageSize=10&name=
+Authorization: # 这里换成你的token

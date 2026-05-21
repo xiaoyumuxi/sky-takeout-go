@@ -53,6 +53,20 @@ func (ec *EmployeeController) Page(c *gin.Context) {
 	response.Success(c, pageResult)
 }
 
+func getCurrentEmployeeID(c *gin.Context) (int64, bool) {
+	value, exists := c.Get("employeeId")
+	if !exists {
+		return 0, false
+	}
+
+	id, ok := value.(int64)
+	if !ok {
+		return 0, false
+	}
+
+	return id, true
+}
+
 func (ec *EmployeeController) Save(c *gin.Context) {
 	var req dto.EmployeeSaveDTO
 
@@ -61,7 +75,11 @@ func (ec *EmployeeController) Save(c *gin.Context) {
 		return
 	}
 
-	currentUserID := int64(1) // todo:临时兜底后续需要修改
+	currentUserID, ok := getCurrentEmployeeID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
 
 	if value, exists := c.Get("employeeId"); exists {
 		if id, ok := value.(int64); ok {

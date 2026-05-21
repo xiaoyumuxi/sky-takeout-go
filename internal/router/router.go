@@ -33,14 +33,17 @@ func SetupRouter() *gin.Engine {
 		employee := admin.Group("/employee")
 		{
 			employee.POST("/login", employeeController.Login)
-			employee.GET("/page", employeeController.Page)
-			employee.POST("", employeeController.Save)
 		}
 
-		// 下面这个分组需要登录后才能访问
 		authAdmin := admin.Group("")
 		authAdmin.Use(middleware.JWTAuth())
 		{
+			authEmployee := authAdmin.Group("/employee")
+			{
+				authEmployee.GET("/page", employeeController.Page)
+				authEmployee.POST("", employeeController.Save)
+			}
+
 			authAdmin.GET("/test", func(c *gin.Context) {
 				employeeID, _ := c.Get("employeeId")
 				username, _ := c.Get("username")

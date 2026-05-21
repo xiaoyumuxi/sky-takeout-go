@@ -2,10 +2,12 @@ package service
 
 import (
 	"errors"
+	"sky-takeout-go/internal/config"
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/vo"
+	"sky-takeout-go/pkg/password"
 	"time"
 
 	jwtUtil "sky-takeout-go/pkg/jwt"
@@ -71,10 +73,15 @@ func (s *EmployeeService) Save(req dto.EmployeeSaveDTO, currentUserID int64) err
 
 	now := time.Now()
 
+	encodedPassword, err := password.Encode(config.Cfg.EmployeeDefaultPassword)
+	if err != nil {
+		return errors.New("密码加密失败")
+	}
+
 	employee := &model.Employee{
 		Username:   req.Username,
 		Name:       req.Name,
-		Password:   "123456",
+		Password:   encodedPassword,
 		Phone:      req.Phone,
 		Sex:        req.Sex,
 		IDNumber:   req.IDNumber,
