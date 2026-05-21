@@ -3,15 +3,20 @@ package service
 import (
 	"errors"
 	"sky-takeout-go/internal/dto"
+	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/vo"
 
 	jwtUtil "sky-takeout-go/pkg/jwt"
 )
 
-type EmployeeService struct{}
+type EmployeeService struct {
+	employeeRepository *repository.EmployeeRepository
+}
 
-func NewEmployeeService() *EmployeeService {
-	return &EmployeeService{}
+func NewEmployeeService(employeeRepository *repository.EmployeeRepository) *EmployeeService {
+	return &EmployeeService{
+		employeeRepository: employeeRepository,
+	}
 }
 
 func (s *EmployeeService) Login(req dto.EmployeeLoginDTO) (*vo.EmployeeLoginVO, error) {

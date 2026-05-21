@@ -12,10 +12,10 @@ type EmployeeController struct {
 	employeeService *service.EmployeeService
 }
 
-func NewEmployeeController() *EmployeeController {
+func NewEmployeeController(employeeService *service.EmployeeService) *EmployeeController {
 	return &EmployeeController{
 		// 有关业务逻辑处理的部分都被放在service层了
-		employeeService: service.NewEmployeeService(),
+		employeeService: employeeService,
 	}
 }
 

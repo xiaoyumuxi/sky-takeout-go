@@ -2,7 +2,10 @@ package router
 
 import (
 	"sky-takeout-go/internal/controller"
+	"sky-takeout-go/internal/database"
 	"sky-takeout-go/internal/middleware"
+	"sky-takeout-go/internal/repository"
+	"sky-takeout-go/internal/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -10,7 +13,12 @@ import (
 func SetupRouter() *gin.Engine {
 	r := gin.Default()
 
-	employeeController := controller.NewEmployeeController()
+	db := database.InitPostgres()
+
+	// DTO层->Service层->Controller层，这样的三级注入的，是和请求传入的顺序反过来的，而且对应的构造函数也需要进行修改
+	employeeRepository := repository.NewEmployeeRepository(db)
+	employeeService := service.NewEmployeeService(employeeRepository)
+	employeeController := controller.NewEmployeeController(employeeService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
