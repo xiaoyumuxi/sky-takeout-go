@@ -1,0 +1,20 @@
+### 员工登录成功
+POST http://localhost:8080/admin/employee/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### 员工登录失败
+POST http://localhost:8080/admin/employee/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "111111"
+}
+
+### ping 测试
+GET http://localhost:8080/ping

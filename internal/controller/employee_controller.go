@@ -2,15 +2,21 @@ package controller
 
 import (
 	"sky-takeout-go/internal/dto"
+	"sky-takeout-go/internal/service"
 	"sky-takeout-go/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )
 
-type EmployeeController struct{}
+type EmployeeController struct {
+	employeeService *service.EmployeeService
+}
 
 func NewEmployeeController() *EmployeeController {
-	return &EmployeeController{}
+	return &EmployeeController{
+		// 有关业务逻辑处理的部分都被放在service层了
+		employeeService: service.NewEmployeeService(),
+	}
 }
 
 func (ec *EmployeeController) Login(c *gin.Context) {
@@ -21,16 +27,11 @@ func (ec *EmployeeController) Login(c *gin.Context) {
 		return
 	}
 
-	// todo: 登录逻辑写死了，后面需要修改
-	if req.Username != "admin" || req.Password != "123456" {
-		response.Error(c, "用户名或密码错误")
+	loginVO, err := ec.employeeService.Login(req)
+	if err != nil {
+		response.Error(c, err.Error())
 		return
 	}
 
-	response.Success(c, gin.H{
-		"id":       1,
-		"userName": "admin",
-		"name":     "管理员",
-		"token":    "test-token",
-	})
+	response.Success(c, loginVO)
 }
