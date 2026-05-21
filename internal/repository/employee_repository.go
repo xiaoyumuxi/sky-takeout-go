@@ -31,3 +31,27 @@ func (r *EmployeeRepository) FindByUsername(username string) (*model.Employee, e
 
 	return &employee, nil
 }
+
+func (r *EmployeeRepository) PageQuery(name string, page int, pageSize int) ([]model.Employee, int64, error) {
+	var employees []model.Employee
+	var total int64
+
+	db := r.db.Model(&model.Employee{})
+
+	if name != "" {
+		db = db.Where("name LIKE ?", "%"+name+"%")
+	} // 这里的name是相似查询
+
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	offset := (page - 1) * pageSize
+
+	// 等价于 select employees from table where name like %name% ORDER BY create_time DESC LIMIT ? OFFSET ?;
+	if err := db.Offset(offset).Limit(pageSize).Order("create_time DESC").Find(&employees).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return employees, total, nil
+}

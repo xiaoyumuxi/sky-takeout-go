@@ -36,3 +36,23 @@ func (s *EmployeeService) Login(req dto.EmployeeLoginDTO) (*vo.EmployeeLoginVO, 
 		Token:    token,
 	}, nil
 }
+
+func (s *EmployeeService) PageQuery(req dto.EmployeePageQueryDTO) (*vo.PageResult, error) {
+	if req.Page <= 0 {
+		req.Page = 1
+	}
+
+	if req.PageSize <= 0 {
+		req.PageSize = 10
+	}
+
+	employees, total, err := s.employeeRepository.PageQuery(req.Name, req.Page, req.PageSize)
+	if err != nil {
+		return nil, err
+	}
+
+	return &vo.PageResult{
+		Total:   total,
+		Records: employees,
+	}, nil
+}

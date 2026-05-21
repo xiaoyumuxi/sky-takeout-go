@@ -33,6 +33,7 @@ func SetupRouter() *gin.Engine {
 		employee := admin.Group("/employee")
 		{
 			employee.POST("/login", employeeController.Login)
+			employee.GET("/page", employeeController.Page)
 		}
 
 		// 下面这个分组需要登录后才能访问

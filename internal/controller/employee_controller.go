@@ -35,3 +35,20 @@ func (ec *EmployeeController) Login(c *gin.Context) {
 
 	response.Success(c, loginVO)
 }
+
+func (ec *EmployeeController) Page(c *gin.Context) {
+	var req dto.EmployeePageQueryDTO
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		response.Error(c, "参数错误")
+		return
+	}
+
+	pageResult, err := ec.employeeService.PageQuery(req)
+	if err != nil {
+		response.Error(c, "查询员工失败")
+		return
+	}
+
+	response.Success(c, pageResult)
+}
