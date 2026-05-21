@@ -4,6 +4,8 @@ import (
 	"errors"
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/vo"
+
+	jwtUtil "sky-takeout-go/pkg/jwt"
 )
 
 type EmployeeService struct{}
@@ -17,10 +19,15 @@ func (s *EmployeeService) Login(req dto.EmployeeLoginDTO) (*vo.EmployeeLoginVO, 
 		return nil, errors.New("用户名或密码错误")
 	}
 
+	token, err := jwtUtil.GenerateToken(1, req.Username)
+	if err != nil {
+		return nil, errors.New("token生成失败")
+	}
+
 	return &vo.EmployeeLoginVO{
 		ID:       1,
 		UserName: "admin",
 		Name:     "管理员",
-		Token:    "test-token",
+		Token:    token,
 	}, nil
 }
