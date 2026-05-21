@@ -52,3 +52,27 @@ func (ec *EmployeeController) Page(c *gin.Context) {
 
 	response.Success(c, pageResult)
 }
+
+func (ec *EmployeeController) Save(c *gin.Context) {
+	var req dto.EmployeeSaveDTO
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, "参数错误")
+		return
+	}
+
+	currentUserID := int64(1) // todo:临时兜底后续需要修改
+
+	if value, exists := c.Get("employeeId"); exists {
+		if id, ok := value.(int64); ok {
+			currentUserID = id
+		}
+	}
+
+	if err := ec.employeeService.Save(req, currentUserID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}

@@ -55,3 +55,21 @@ func (r *EmployeeRepository) PageQuery(name string, page int, pageSize int) ([]m
 
 	return employees, total, nil
 }
+
+func (r *EmployeeRepository) ExistsByUsername(username string) (bool, error) {
+	var count int64
+
+	err := r.db.Model(&model.Employee{}).
+		Where("username = ?", username).
+		Count(&count).Error
+
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
+}
+
+func (r *EmployeeRepository) Save(employee *model.Employee) error {
+	return r.db.Create(employee).Error
+}

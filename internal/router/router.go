@@ -34,6 +34,7 @@ func SetupRouter() *gin.Engine {
 		{
 			employee.POST("/login", employeeController.Login)
 			employee.GET("/page", employeeController.Page)
+			employee.POST("", employeeController.Save)
 		}
 
 		// 下面这个分组需要登录后才能访问

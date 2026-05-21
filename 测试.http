@@ -26,5 +26,18 @@ GET http://localhost:8080/admin/test
 GET http://localhost:8080/admin/test
 Authorization:  # 这里换成你登录返回的token
 
+### 新增员工
+POST http://localhost:8080/admin/employee
+Content-Type: application/json
+Authorization: # 这里换成你的token
+
+{
+  "username": "zhangsan",
+  "name": "张三",
+  "phone": "13811112222",
+  "sex": "男",
+  "idNumber": "110101199901010011"
+}
+
 ### 员工分页查询
 GET http://localhost:8080/admin/employee/page?page=1&pageSize=10&name=

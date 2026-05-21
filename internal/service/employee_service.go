@@ -3,8 +3,10 @@ package service
 import (
 	"errors"
 	"sky-takeout-go/internal/dto"
+	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/vo"
+	"time"
 
 	jwtUtil "sky-takeout-go/pkg/jwt"
 )
@@ -55,4 +57,37 @@ func (s *EmployeeService) PageQuery(req dto.EmployeePageQueryDTO) (*vo.PageResul
 		Total:   total,
 		Records: employees,
 	}, nil
+}
+
+func (s *EmployeeService) Save(req dto.EmployeeSaveDTO, currentUserID int64) error {
+	exists, err := s.employeeRepository.ExistsByUsername(req.Username)
+	if err != nil {
+		return errors.New("查询用户名失败")
+	}
+
+	if exists {
+		return errors.New("用户名已存在")
+	}
+
+	now := time.Now()
+
+	employee := &model.Employee{
+		Username:   req.Username,
+		Name:       req.Name,
+		Password:   "123456",
+		Phone:      req.Phone,
+		Sex:        req.Sex,
+		IDNumber:   req.IDNumber,
+		Status:     1,
+		CreateTime: now,
+		UpdateTime: now,
+		CreateUser: currentUserID,
+		UpdateUser: currentUserID,
+	}
+
+	if err := s.employeeRepository.Save(employee); err != nil {
+		return errors.New("新增员工失败")
+	}
+
+	return nil
 }

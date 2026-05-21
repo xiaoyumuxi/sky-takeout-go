@@ -10,3 +10,11 @@ type EmployeePageQueryDTO struct {
 	Page     int    `form:"page"`
 	PageSize int    `form:"pageSize"` // 分页参数不是来自JSON的而是来自URL地址上的参数
 }
+
+type EmployeeSaveDTO struct {
+	Username string `json:"username" binding:"required"`
+	Name     string `json:"name" binding:"required"`
+	Phone    string `json:"phone"`
+	Sex      string `json:"sex"`
+	IDNumber string `json:"idNumber"`
+}
