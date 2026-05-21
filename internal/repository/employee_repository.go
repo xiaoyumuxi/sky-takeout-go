@@ -71,6 +71,20 @@ func (r *EmployeeRepository) ExistsByUsername(username string) (bool, error) {
 	return count > 0, nil
 }
 
+func (r *EmployeeRepository) ExistsByUsernameExcludeID(username string, id int64) (bool, error) {
+	var count int64
+
+	err := r.db.Model(&model.Employee{}).
+		Where("username = ? AND id <> ?", username, id).
+		Count(&count).Error
+
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
+}
+
 func (r *EmployeeRepository) Save(employee *model.Employee) error {
 	return r.db.Create(employee).Error
 }

@@ -127,6 +127,15 @@ func (s *EmployeeService) Update(req dto.EmployeeUpdateDTO, currentUserID int64)
 		return err
 	}
 
+	exists, err := s.employeeRepository.ExistsByUsernameExcludeID(req.Username, req.ID)
+	if err != nil {
+		return errors.New("查询用户名失败")
+	}
+
+	if exists {
+		return errors.New("用户名已存在")
+	}
+
 	employee.Username = req.Username
 	employee.Name = req.Name
 	employee.Phone = req.Phone
@@ -149,4 +158,14 @@ func (s *EmployeeService) UpdateStatus(id int64, status int, currentUserID int64
 	}
 
 	return s.employeeRepository.UpdateStatus(id, status, currentUserID)
+}
+
+func (s *EmployeeService) Logout(employeeID int64) error {
+	key := fmt.Sprintf("admin:token:%d", employeeID)
+
+	if err := database.RedisClient.Del(context.Background(), key).Err(); err != nil {
+		return errors.New("退出登录失败")
+	}
+
+	return nil
 }

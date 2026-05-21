@@ -1,8 +1,8 @@
 package dto
 
 type EmployeeLoginDTO struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
+	Username string `json:"username" binding:"required"`
+	Password string `json:"password" binding:"required"`
 }
 
 type EmployeePageQueryDTO struct {
@@ -21,8 +21,8 @@ type EmployeeSaveDTO struct {
 
 type EmployeeUpdateDTO struct {
 	ID       int64  `json:"id" binding:"required"`
-	Username string `json:"username"`
-	Name     string `json:"name"`
+	Username string `json:"username" binding:"required"`
+	Name     string `json:"name" binding:"required"`
 	Phone    string `json:"phone"`
 	Sex      string `json:"sex"`
 	IDNumber string `json:"idNumber"`

@@ -1,9 +1,6 @@
 package controller
 
 import (
-	"context"
-	"fmt"
-	"sky-takeout-go/internal/database"
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/service"
 	"sky-takeout-go/pkg/response"
@@ -176,10 +173,8 @@ func (ec *EmployeeController) Logout(c *gin.Context) {
 		return
 	}
 
-	key := fmt.Sprintf("admin:token:%d", currentUserID)
-
-	if err := database.RedisClient.Del(context.Background(), key).Err(); err != nil {
-		response.Error(c, "退出登录失败")
+	if err := ec.employeeService.Logout(currentUserID); err != nil {
+		response.Error(c, err.Error())
 		return
 	}
 
