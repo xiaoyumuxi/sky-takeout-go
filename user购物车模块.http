@@ -1,0 +1,50 @@
+### 添加菜品到购物车
+POST http://localhost:8080/user/shoppingCart/add
+Content-Type: application/json
+Authorization: # 这里换成用户token
+
+{
+  "dishId": 1,
+  "dishFlavor": "微辣"
+}
+
+### 添加套餐到购物车
+POST http://localhost:8080/user/shoppingCart/add
+Content-Type: application/json
+Authorization: # 这里换成用户token
+
+{
+  "setmealId": 1
+}
+
+### 查询购物车
+GET http://localhost:8080/user/shoppingCart/list
+Authorization: # 这里换成用户token
+
+### 减少购物车单项数量
+POST http://localhost:8080/user/shoppingCart/sub
+Content-Type: application/json
+Authorization: # 这里换成用户token
+
+{
+  "dishId": 1,
+  "dishFlavor": "微辣"
+}
+
+### 修改购物车数量
+PUT http://localhost:8080/user/shoppingCart
+Content-Type: application/json
+Authorization: # 这里换成用户token
+
+{
+  "id": 1,
+  "number": 3
+}
+
+### 删除购物车单项
+DELETE http://localhost:8080/user/shoppingCart/1
+Authorization: # 这里换成用户token
+
+### 清空购物车
+DELETE http://localhost:8080/user/shoppingCart/clean
+Authorization: # 这里换成用户token

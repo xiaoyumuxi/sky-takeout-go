@@ -36,6 +36,9 @@ func SetupRouter() *gin.Engine {
 	addressBookRepository := repository.NewAddressBookRepository(db)
 	addressBookService := service.NewAddressBookService(addressBookRepository)
 	userController := controller.NewUserController(userService, addressBookService, dishService, setmealService)
+	shoppingCartRepository := repository.NewShoppingCartRepository(db)
+	shoppingCartService := service.NewShoppingCartService(shoppingCartRepository, dishRepository, setmealRepository)
+	shoppingCartController := controller.NewShoppingCartController(shoppingCartService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -147,6 +150,17 @@ func SetupRouter() *gin.Engine {
 			userSetmeal := authUser.Group("/setmeal")
 			{
 				userSetmeal.GET("/list", userController.ListSetmeal)
+			}
+
+			shoppingCart := authUser.Group("/shoppingCart")
+			{
+				shoppingCart.POST("/add", shoppingCartController.Add)
+				shoppingCart.GET("/list", shoppingCartController.List)
+				shoppingCart.DELETE("/clean", shoppingCartController.Clean)
+				shoppingCart.POST("/sub", shoppingCartController.Sub)
+				shoppingCart.PUT("", shoppingCartController.UpdateNumber)
+				shoppingCart.DELETE("", shoppingCartController.Delete)
+				shoppingCart.DELETE("/:id", shoppingCartController.Delete)
 			}
 		}
 	}
