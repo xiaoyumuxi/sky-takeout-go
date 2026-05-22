@@ -1,0 +1,70 @@
+### 新增套餐
+POST http://localhost:8080/admin/setmeal
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "name": "双人经典套餐",
+  "categoryId": "2",
+  "price": "58.00",
+  "pic": "",
+  "detail": "适合两人用餐",
+  "setmealDishes": [
+    {
+      "dishId": 1,
+      "name": "宫保鸡丁",
+      "price": 19.8,
+      "copies": 1
+    }
+  ]
+}
+
+### 套餐分页查询
+GET http://localhost:8080/admin/setmeal/page?page=1&pageSize=10&name=&categoryId=&status=
+Authorization: # 这里换成token
+
+### 根据 ID 查询套餐详情
+GET http://localhost:8080/admin/setmeal/1
+Authorization: # 这里换成token
+
+### 根据分类 ID 查询起售套餐
+GET http://localhost:8080/admin/setmeal/list?categoryId=2
+Authorization: # 这里换成token
+
+### 修改套餐
+PUT http://localhost:8080/admin/setmeal
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "id": 1,
+  "name": "双人经典套餐",
+  "categoryId": "2",
+  "price": "59.00",
+  "pic": "",
+  "detail": "适合两人用餐",
+  "setmealDishes": [
+    {
+      "dishId": 1,
+      "name": "宫保鸡丁",
+      "price": 19.8,
+      "copies": 1
+    }
+  ]
+}
+
+### 停售套餐
+POST http://localhost:8080/admin/setmeal/status/0?id=1
+Authorization: # 这里换成token
+
+### 起售套餐
+POST http://localhost:8080/admin/setmeal/status/1?id=1
+Authorization: # 这里换成token
+
+### 前端兼容：按 ID 切换套餐状态
+PUT http://localhost:8080/admin/setmeal/status/1
+Authorization: # 这里换成token
+
+### 批量删除套餐
+DELETE http://localhost:8080/admin/setmeal?ids=1,2
+Authorization: # 这里换成token

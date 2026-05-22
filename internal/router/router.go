@@ -26,6 +26,9 @@ func SetupRouter() *gin.Engine {
 	dishRepository := repository.NewDishRepository(db)
 	dishService := service.NewDishService(dishRepository, categoryRepository)
 	dishController := controller.NewDishController(dishService)
+	setmealRepository := repository.NewSetmealRepository(db)
+	setmealService := service.NewSetmealService(setmealRepository, categoryRepository, dishRepository)
+	setmealController := controller.NewSetmealController(setmealService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -85,6 +88,18 @@ func SetupRouter() *gin.Engine {
 				dish.POST("/status/:status", dishController.UpdateStatus)
 				dish.PUT("/status/:value", dishController.UpdateStatusCompat)
 				dish.DELETE("", dishController.Delete)
+			}
+
+			setmeal := authAdmin.Group("/setmeal")
+			{
+				setmeal.GET("/page", setmealController.Page)
+				setmeal.GET("/list", setmealController.List)
+				setmeal.POST("", setmealController.Save)
+				setmeal.GET("/:id", setmealController.GetByID)
+				setmeal.PUT("", setmealController.Update)
+				setmeal.POST("/status/:status", setmealController.UpdateStatus)
+				setmeal.PUT("/status/:value", setmealController.UpdateStatusCompat)
+				setmeal.DELETE("", setmealController.Delete)
 			}
 		}
 	}
