@@ -1,0 +1,54 @@
+### 新增分类
+POST http://localhost:8080/admin/category
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "name": "热销菜品",
+  "type": "1",
+  "sort": "1"
+}
+
+### 分类分页查询
+GET http://localhost:8080/admin/category/page?page=1&pageSize=10&name=&type=
+Authorization: # 这里换成token
+
+### 根据类型查询启用分类列表 - 菜品分类
+GET http://localhost:8080/admin/category/list?type=1
+Authorization: # 这里换成token
+
+### 根据类型查询启用分类列表 - 套餐分类
+GET http://localhost:8080/admin/category/list?type=2
+Authorization: # 这里换成token
+
+### 根据 ID 查询分类
+GET http://localhost:8080/admin/category/1
+Authorization: # 这里换成token
+
+### 修改分类
+PUT http://localhost:8080/admin/category
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "id": 1,
+  "name": "热销菜品",
+  "type": "1",
+  "sort": "2"
+}
+
+### 禁用分类
+POST http://localhost:8080/admin/category/status/0?id=1
+Authorization: # 这里换成token
+
+### 启用分类
+POST http://localhost:8080/admin/category/status/1?id=1
+Authorization: # 这里换成token
+
+### 前端兼容：按 ID 切换分类状态
+PUT http://localhost:8080/admin/category/status/1
+Authorization: # 这里换成token
+
+### 删除分类
+DELETE http://localhost:8080/admin/category/1
+Authorization: # 这里换成token

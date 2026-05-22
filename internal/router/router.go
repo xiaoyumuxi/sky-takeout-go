@@ -20,6 +20,9 @@ func SetupRouter() *gin.Engine {
 	employeeRepository := repository.NewEmployeeRepository(db)
 	employeeService := service.NewEmployeeService(employeeRepository)
 	employeeController := controller.NewEmployeeController(employeeService)
+	categoryRepository := repository.NewCategoryRepository(db)
+	categoryService := service.NewCategoryService(categoryRepository)
+	categoryController := controller.NewCategoryController(categoryService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -54,6 +57,19 @@ func SetupRouter() *gin.Engine {
 				authEmployee.PUT("/password", employeeController.UpdatePassword)
 				authEmployee.PUT("/fixpwd", employeeController.UpdatePassword)
 				authEmployee.POST("/logout", employeeController.Logout)
+			}
+
+			category := authAdmin.Group("/category")
+			{
+				category.GET("/page", categoryController.Page)
+				category.GET("/list", categoryController.List)
+				category.POST("", categoryController.Save)
+				category.GET("/:id", categoryController.GetByID)
+				category.PUT("", categoryController.Update)
+				category.POST("/status/:status", categoryController.UpdateStatus)
+				category.PUT("/status/:value", categoryController.UpdateStatusCompat)
+				category.DELETE("", categoryController.Delete)
+				category.DELETE("/:id", categoryController.Delete)
 			}
 		}
 	}
