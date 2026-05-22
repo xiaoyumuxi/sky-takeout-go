@@ -1,0 +1,66 @@
+### 新增菜品
+POST http://localhost:8080/admin/dish
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "name": "宫保鸡丁",
+  "categoryId": "1",
+  "price": "18.80",
+  "pic": "",
+  "detail": "经典川味家常菜",
+  "flavors": [
+    {
+      "name": "辣度",
+      "list": "[\"不辣\",\"微辣\",\"中辣\"]"
+    }
+  ]
+}
+
+### 菜品分页查询
+GET http://localhost:8080/admin/dish/page?page=1&pageSize=10&name=&categoryId=&status=
+Authorization: # 这里换成token
+
+### 根据分类 ID 查询起售菜品
+GET http://localhost:8080/admin/dish/list?categoryId=1
+Authorization: # 这里换成token
+
+### 根据 ID 查询菜品及口味
+GET http://localhost:8080/admin/dish/1
+Authorization: # 这里换成token
+
+### 修改菜品及口味
+PUT http://localhost:8080/admin/dish
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "id": 1,
+  "name": "宫保鸡丁",
+  "categoryId": "1",
+  "price": "19.80",
+  "pic": "",
+  "detail": "经典川味家常菜",
+  "flavors": [
+    {
+      "name": "辣度",
+      "list": "[\"微辣\",\"中辣\"]"
+    }
+  ]
+}
+
+### 停售菜品
+POST http://localhost:8080/admin/dish/status/0?id=1
+Authorization: # 这里换成token
+
+### 起售菜品
+POST http://localhost:8080/admin/dish/status/1?id=1
+Authorization: # 这里换成token
+
+### 前端兼容：按 ID 切换菜品状态
+PUT http://localhost:8080/admin/dish/status/1
+Authorization: # 这里换成token
+
+### 批量删除菜品
+DELETE http://localhost:8080/admin/dish?ids=1,2
+Authorization: # 这里换成token
