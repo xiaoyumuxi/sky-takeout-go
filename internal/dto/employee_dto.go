@@ -27,3 +27,10 @@ type EmployeeUpdateDTO struct {
 	Sex      string `json:"sex"`
 	IDNumber string `json:"idNumber"`
 }
+
+type EmployeePasswordDTO struct {
+	OldPassword string `json:"oldPassword"`
+	NewPassword string `json:"newPassword"`
+	OldPwd      string `json:"oldPwd"`
+	NewPwd      string `json:"newPwd"`
+}

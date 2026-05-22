@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"sky-takeout-go/internal/config"
 	"sky-takeout-go/internal/database"
 	"sky-takeout-go/internal/dto"
@@ -11,10 +12,18 @@ import (
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/vo"
 	"sky-takeout-go/pkg/password"
+	"strings"
 	"time"
 
 	jwtUtil "sky-takeout-go/pkg/jwt"
 )
+
+const (
+	superAdminID       int64 = 1
+	superAdminUsername       = "admin"
+)
+
+var phoneRegexp = regexp.MustCompile(`^1[3-9]\d{9}$`)
 
 type EmployeeService struct {
 	employeeRepository *repository.EmployeeRepository
@@ -80,6 +89,10 @@ func (s *EmployeeService) PageQuery(req dto.EmployeePageQueryDTO) (*vo.PageResul
 }
 
 func (s *EmployeeService) Save(req dto.EmployeeSaveDTO, currentUserID int64) error {
+	if err := validateEmployeeFields(req.Phone, req.Sex, req.IDNumber); err != nil {
+		return err
+	}
+
 	exists, err := s.employeeRepository.ExistsByUsername(req.Username)
 	if err != nil {
 		return errors.New("查询用户名失败")
@@ -122,6 +135,10 @@ func (s *EmployeeService) GetByID(id int64) (*model.Employee, error) {
 }
 
 func (s *EmployeeService) Update(req dto.EmployeeUpdateDTO, currentUserID int64) error {
+	if err := validateEmployeeFields(req.Phone, req.Sex, req.IDNumber); err != nil {
+		return err
+	}
+
 	employee, err := s.employeeRepository.FindByID(req.ID)
 	if err != nil {
 		return err
@@ -152,12 +169,94 @@ func (s *EmployeeService) UpdateStatus(id int64, status int, currentUserID int64
 		return errors.New("状态参数非法，必须是0(禁用)或者1(启用)")
 	}
 
-	_, err := s.employeeRepository.FindByID(id)
+	employee, err := s.employeeRepository.FindByID(id)
 	if err != nil {
 		return err
 	}
 
+	if status == 0 {
+		if id == currentUserID {
+			return errors.New("不能禁用当前登录账号")
+		}
+
+		if isSuperAdmin(employee) {
+			return errors.New("不能禁用超级管理员账号")
+		}
+	}
+
 	return s.employeeRepository.UpdateStatus(id, status, currentUserID)
+}
+
+func (s *EmployeeService) ToggleStatus(id int64, currentUserID int64) error {
+	employee, err := s.employeeRepository.FindByID(id)
+	if err != nil {
+		return err
+	}
+
+	status := 1
+	if employee.Status == 1 {
+		status = 0
+	}
+
+	return s.UpdateStatus(id, status, currentUserID)
+}
+
+func (s *EmployeeService) Delete(id int64, currentUserID int64) error {
+	employee, err := s.employeeRepository.FindByID(id)
+	if err != nil {
+		return err
+	}
+
+	if id == currentUserID {
+		return errors.New("不能删除当前登录账号")
+	}
+
+	if isSuperAdmin(employee) {
+		return errors.New("不能删除超级管理员账号")
+	}
+
+	if err := s.employeeRepository.DeleteByID(id); err != nil {
+		return errors.New("删除员工失败")
+	}
+
+	return nil
+}
+
+func (s *EmployeeService) UpdatePassword(employeeID int64, req dto.EmployeePasswordDTO) error {
+	oldPassword := normalizeOldPassword(req)
+	newPassword := normalizeNewPassword(req)
+
+	if oldPassword == "" || newPassword == "" {
+		return errors.New("原密码和新密码不能为空")
+	}
+
+	if len(newPassword) < 6 || len(newPassword) > 15 || strings.ContainsAny(newPassword, " \t\r\n") {
+		return errors.New("新密码必须是6-15位非空字符")
+	}
+
+	employee, err := s.employeeRepository.FindByID(employeeID)
+	if err != nil {
+		return err
+	}
+
+	if !password.Matches(oldPassword, employee.Password) {
+		return errors.New("原密码错误")
+	}
+
+	encodedPassword, err := password.Encode(newPassword)
+	if err != nil {
+		return errors.New("密码加密失败")
+	}
+
+	if err := s.employeeRepository.UpdatePassword(employeeID, encodedPassword, employeeID); err != nil {
+		return errors.New("修改密码失败")
+	}
+
+	return nil
+}
+
+func (s *EmployeeService) Current(employeeID int64) (*model.Employee, error) {
+	return s.employeeRepository.FindByID(employeeID)
 }
 
 func (s *EmployeeService) Logout(employeeID int64) error {
@@ -168,4 +267,62 @@ func (s *EmployeeService) Logout(employeeID int64) error {
 	}
 
 	return nil
+}
+
+func validateEmployeeFields(phone string, sex string, idNumber string) error {
+	if phone != "" && !phoneRegexp.MatchString(phone) {
+		return errors.New("手机号格式错误")
+	}
+
+	if sex != "" && sex != "男" && sex != "女" {
+		return errors.New("性别格式错误")
+	}
+
+	if idNumber != "" && !isValidIDNumber(idNumber) {
+		return errors.New("身份证号格式错误")
+	}
+
+	return nil
+}
+
+func isValidIDNumber(idNumber string) bool {
+	idNumber = strings.ToUpper(idNumber)
+	if len(idNumber) != 18 {
+		return false
+	}
+
+	for i := 0; i < 17; i++ {
+		if idNumber[i] < '0' || idNumber[i] > '9' {
+			return false
+		}
+	}
+
+	last := idNumber[17]
+	if (last < '0' || last > '9') && last != 'X' {
+		return false
+	}
+
+	if _, err := time.Parse("20060102", idNumber[6:14]); err != nil {
+		return false
+	}
+
+	return true
+}
+
+func isSuperAdmin(employee *model.Employee) bool {
+	return employee.ID == superAdminID || employee.Username == superAdminUsername
+}
+
+func normalizeOldPassword(req dto.EmployeePasswordDTO) string {
+	if req.OldPassword != "" {
+		return req.OldPassword
+	}
+	return req.OldPwd
+}
+
+func normalizeNewPassword(req dto.EmployeePasswordDTO) string {
+	if req.NewPassword != "" {
+		return req.NewPassword
+	}
+	return req.NewPwd
 }

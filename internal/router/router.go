@@ -42,10 +42,17 @@ func SetupRouter() *gin.Engine {
 			authEmployee := authAdmin.Group("/employee")
 			{
 				authEmployee.GET("/page", employeeController.Page)
+				authEmployee.GET("/current", employeeController.Current)
 				authEmployee.POST("", employeeController.Save)
+				authEmployee.POST("/add", employeeController.Save)
 				authEmployee.GET("/:id", employeeController.GetByID)
 				authEmployee.PUT("", employeeController.Update)
+				authEmployee.PUT("/update", employeeController.Update)
 				authEmployee.POST("/status/:status", employeeController.UpdateStatus)
+				authEmployee.PUT("/status/:id", employeeController.ToggleStatus)
+				authEmployee.DELETE("/delete/:id", employeeController.Delete)
+				authEmployee.PUT("/password", employeeController.UpdatePassword)
+				authEmployee.PUT("/fixpwd", employeeController.UpdatePassword)
 				authEmployee.POST("/logout", employeeController.Logout)
 			}
 		}

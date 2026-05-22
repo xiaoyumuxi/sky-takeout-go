@@ -126,3 +126,17 @@ func (r *EmployeeRepository) UpdateStatus(id int64, status int, updateUser int64
 			"update_user": updateUser,
 		}).Error
 }
+
+func (r *EmployeeRepository) DeleteByID(id int64) error {
+	return r.db.Where("id = ?", id).Delete(&model.Employee{}).Error
+}
+
+func (r *EmployeeRepository) UpdatePassword(id int64, encodedPassword string, updateUser int64) error {
+	return r.db.Model(&model.Employee{}).
+		Where("id = ?", id).
+		Updates(map[string]interface{}{
+			"password":    encodedPassword,
+			"update_time": time.Now(),
+			"update_user": updateUser,
+		}).Error
+}

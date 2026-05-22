@@ -58,5 +58,23 @@ Authorization: # 这里换成token
 POST http://localhost:8080/admin/employee/status/1?id=2
 Authorization: # 这里换成token
 
+### 当前登录员工信息
+GET http://localhost:8080/admin/employee/current
+Authorization: # 这里换成token
+
+### 修改密码
+PUT http://localhost:8080/admin/employee/password
+Content-Type: application/json
+Authorization: # 这里换成token
+
+{
+  "oldPassword": "123456",
+  "newPassword": "1234567"
+}
+
+### 删除员工
+DELETE http://localhost:8080/admin/employee/delete/2
+Authorization: # 这里换成token
+
 ### 退出登录
 POST http://localhost:8080/admin/employee/logout
