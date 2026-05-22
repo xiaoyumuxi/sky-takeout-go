@@ -31,6 +31,11 @@ func SetupRouter() *gin.Engine {
 	setmealController := controller.NewSetmealController(setmealService)
 	shopService := service.NewShopService()
 	shopController := controller.NewShopController(shopService)
+	userRepository := repository.NewUserRepository(db)
+	userService := service.NewUserService(userRepository)
+	addressBookRepository := repository.NewAddressBookRepository(db)
+	addressBookService := service.NewAddressBookService(addressBookRepository)
+	userController := controller.NewUserController(userService, addressBookService, dishService, setmealService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -108,6 +113,40 @@ func SetupRouter() *gin.Engine {
 			{
 				shop.GET("/status", shopController.GetStatus)
 				shop.PUT("/:status", shopController.SetStatus)
+			}
+		}
+	}
+
+	user := r.Group("/user")
+	{
+		userUser := user.Group("/user")
+		{
+			userUser.POST("/login", userController.Login)
+		}
+
+		authUser := user.Group("")
+		authUser.Use(middleware.UserJWTAuth())
+		{
+			addressBook := authUser.Group("/addressBook")
+			{
+				addressBook.POST("", userController.SaveAddress)
+				addressBook.GET("/list", userController.ListAddress)
+				addressBook.GET("/default", userController.GetDefaultAddress)
+				addressBook.PUT("/default", userController.SetDefaultAddress)
+				addressBook.GET("/:id", userController.GetAddressByID)
+				addressBook.PUT("", userController.UpdateAddress)
+				addressBook.DELETE("", userController.DeleteAddress)
+				addressBook.DELETE("/:id", userController.DeleteAddress)
+			}
+
+			userDish := authUser.Group("/dish")
+			{
+				userDish.GET("/list", userController.ListDish)
+			}
+
+			userSetmeal := authUser.Group("/setmeal")
+			{
+				userSetmeal.GET("/list", userController.ListSetmeal)
 			}
 		}
 	}
