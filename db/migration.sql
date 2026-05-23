@@ -18,8 +18,6 @@ CREATE TABLE IF NOT EXISTS employee (
 );
 COMMENT ON TABLE  employee     IS '员工表';
 COMMENT ON COLUMN employee.status IS '状态: 1=启用, 0=禁用';
-COMMENT ON TABLE  employee     IS '员工表';
-COMMENT ON COLUMN employee.status IS '状态: 1=启用, 0=禁用';
 
 -- ==================== 分类表 ====================
 CREATE TABLE IF NOT EXISTS category (

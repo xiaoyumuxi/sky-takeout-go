@@ -18,7 +18,7 @@ type OrderOverviewVO struct {
 	AllOrders       int64 `json:"allOrders"`
 }
 
-type DishOverviewVO struct {
+type OverviewVO struct {
 	Sold         int64 `json:"sold"`
 	Discontinued int64 `json:"discontinued"`
 }

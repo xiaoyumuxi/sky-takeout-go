@@ -41,12 +41,6 @@ func NewJSONRequest(method, path string, body interface{}, token string) *http.R
 	return req
 }
 
-func ParseBody(rec *httptest.ResponseRecorder) map[string]interface{} {
-	var result map[string]interface{}
-	json.Unmarshal(rec.Body.Bytes(), &result)
-	return result
-}
-
 func LoginAdmin() (string, error) {
 	loginBody := map[string]string{
 		"username": "admin",

@@ -98,7 +98,7 @@ func (s *ReportService) GetOrderOverview() (*vo.OrderOverviewVO, error) {
 	}, nil
 }
 
-func (s *ReportService) GetDishOverview() (*vo.DishOverviewVO, error) {
+func (s *ReportService) GetDishOverview() (*vo.OverviewVO, error) {
 	sold, err := s.reportRepository.CountDishByStatus(1)
 	if err != nil {
 		return nil, fmt.Errorf("查询启售菜品数失败")
@@ -109,13 +109,13 @@ func (s *ReportService) GetDishOverview() (*vo.DishOverviewVO, error) {
 		return nil, fmt.Errorf("查询停售菜品数失败")
 	}
 
-	return &vo.DishOverviewVO{
+	return &vo.OverviewVO{
 		Sold:         sold,
 		Discontinued: discontinued,
 	}, nil
 }
 
-func (s *ReportService) GetSetmealOverview() (*vo.DishOverviewVO, error) {
+func (s *ReportService) GetSetmealOverview() (*vo.OverviewVO, error) {
 	sold, err := s.reportRepository.CountSetmealByStatus(1)
 	if err != nil {
 		return nil, fmt.Errorf("查询启售套餐数失败")
@@ -126,7 +126,7 @@ func (s *ReportService) GetSetmealOverview() (*vo.DishOverviewVO, error) {
 		return nil, fmt.Errorf("查询停售套餐数失败")
 	}
 
-	return &vo.DishOverviewVO{
+	return &vo.OverviewVO{
 		Sold:         sold,
 		Discontinued: discontinued,
 	}, nil
