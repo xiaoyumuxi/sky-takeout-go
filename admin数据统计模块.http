@@ -1,0 +1,31 @@
+### 今日数据概览
+GET http://localhost:8080/admin/workspace/businessData
+Authorization: # 这里换成token
+
+### 订单管理概览
+GET http://localhost:8080/admin/workspace/overviewOrders
+Authorization: # 这里换成token
+
+### 菜品总览
+GET http://localhost:8080/admin/workspace/overviewDishes
+Authorization: # 这里换成token
+
+### 套餐总览
+GET http://localhost:8080/admin/workspace/overviewSetmeals
+Authorization: # 这里换成token
+
+### 营业额统计（近7天）
+GET http://localhost:8080/admin/report/turnoverStatistics?begin=2025-05-17&end=2025-05-23
+Authorization: # 这里换成token
+
+### 用户统计（近7天）
+GET http://localhost:8080/admin/report/userStatistics?begin=2025-05-17&end=2025-05-23
+Authorization: # 这里换成token
+
+### 订单统计（近7天）
+GET http://localhost:8080/admin/report/orderStatistics?begin=2025-05-17&end=2025-05-23
+Authorization: # 这里换成token
+
+### 销量排名 Top10（近7天）
+GET http://localhost:8080/admin/report/top10Statistics?begin=2025-05-17&end=2025-05-23
+Authorization: # 这里换成token

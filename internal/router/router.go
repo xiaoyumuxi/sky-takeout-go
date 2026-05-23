@@ -42,6 +42,9 @@ func SetupRouter() *gin.Engine {
 	orderRepository := repository.NewOrderRepository(db)
 	orderService := service.NewOrderService(orderRepository, shoppingCartRepository, addressBookRepository, dishRepository, setmealRepository)
 	orderController := controller.NewOrderController(orderService)
+	reportRepository := repository.NewReportRepository(db)
+	reportService := service.NewReportService(reportRepository)
+	reportController := controller.NewReportController(reportService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -131,6 +134,22 @@ func SetupRouter() *gin.Engine {
 				order.PUT("/delivery/:id", orderController.Delivery)
 				order.PUT("/complete/:id", orderController.Complete)
 				order.GET("/statistics", orderController.Statistics)
+			}
+
+			workspace := authAdmin.Group("/workspace")
+			{
+				workspace.GET("/businessData", reportController.BusinessData)
+				workspace.GET("/overviewOrders", reportController.OverviewOrders)
+				workspace.GET("/overviewDishes", reportController.OverviewDishes)
+				workspace.GET("/overviewSetmeals", reportController.OverviewSetmeals)
+			}
+
+			report := authAdmin.Group("/report")
+			{
+				report.GET("/turnoverStatistics", reportController.TurnoverStatistics)
+				report.GET("/userStatistics", reportController.UserStatistics)
+				report.GET("/orderStatistics", reportController.OrderStatistics)
+				report.GET("/top10Statistics", reportController.Top10Statistics)
 			}
 		}
 	}
