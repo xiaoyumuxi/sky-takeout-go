@@ -13,10 +13,10 @@ import (
 )
 
 type CategoryService struct {
-	categoryRepository *repository.CategoryRepository
+	categoryRepository repository.CategoryRepositoryInterface
 }
 
-func NewCategoryService(categoryRepository *repository.CategoryRepository) *CategoryService {
+func NewCategoryService(categoryRepository repository.CategoryRepositoryInterface) *CategoryService {
 	return &CategoryService{
 		categoryRepository: categoryRepository,
 	}

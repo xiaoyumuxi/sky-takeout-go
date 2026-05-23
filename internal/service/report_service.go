@@ -7,6 +7,8 @@ import (
 	"sky-takeout-go/internal/vo"
 	"strings"
 	"time"
+
+	"github.com/xuri/excelize/v2"
 )
 
 type ReportService struct {
@@ -236,6 +238,67 @@ func (s *ReportService) GetTop10Report(begin, end string) (*vo.Top10ReportVO, er
 		NameList:   strings.Join(nameList, ","),
 		NumberList: strings.Join(numberList, ","),
 	}, nil
+}
+
+func (s *ReportService) ExportExcel() (*excelize.File, error) {
+	f := excelize.NewFile()
+
+	business, err := s.GetBusinessData()
+	if err != nil {
+		return nil, err
+	}
+
+	f.SetCellValue("Sheet1", "A1", "今日数据概览")
+	f.SetCellValue("Sheet1", "A2", "营业额")
+	f.SetCellValue("Sheet1", "B2", business.Turnover)
+	f.SetCellValue("Sheet1", "A3", "有效订单数")
+	f.SetCellValue("Sheet1", "B3", business.ValidOrderCount)
+	f.SetCellValue("Sheet1", "A4", "订单完成率")
+	f.SetCellValue("Sheet1", "B4", business.OrderCompletionRate)
+	f.SetCellValue("Sheet1", "A5", "客单价")
+	f.SetCellValue("Sheet1", "B5", business.UnitPrice)
+	f.SetCellValue("Sheet1", "A6", "新增用户数")
+	f.SetCellValue("Sheet1", "B6", business.NewUsers)
+
+	overview, err := s.GetOrderOverview()
+	if err != nil {
+		return nil, err
+	}
+
+	f.SetCellValue("Sheet1", "A8", "订单概览")
+	f.SetCellValue("Sheet1", "A9", "待接单")
+	f.SetCellValue("Sheet1", "B9", overview.WaitingOrders)
+	f.SetCellValue("Sheet1", "A10", "待派送")
+	f.SetCellValue("Sheet1", "B10", overview.DeliveredOrders)
+	f.SetCellValue("Sheet1", "A11", "已完成")
+	f.SetCellValue("Sheet1", "B11", overview.CompletedOrders)
+	f.SetCellValue("Sheet1", "A12", "已取消")
+	f.SetCellValue("Sheet1", "B12", overview.CancelledOrders)
+	f.SetCellValue("Sheet1", "A13", "全部订单")
+	f.SetCellValue("Sheet1", "B13", overview.AllOrders)
+
+	dish, err := s.GetDishOverview()
+	if err != nil {
+		return nil, err
+	}
+	setmeal, err := s.GetSetmealOverview()
+	if err != nil {
+		return nil, err
+	}
+
+	f.SetCellValue("Sheet1", "A15", "菜品/套餐概览")
+	f.SetCellValue("Sheet1", "A16", "启售菜品")
+	f.SetCellValue("Sheet1", "B16", dish.Sold)
+	f.SetCellValue("Sheet1", "A17", "停售菜品")
+	f.SetCellValue("Sheet1", "B17", dish.Discontinued)
+	f.SetCellValue("Sheet1", "A18", "启售套餐")
+	f.SetCellValue("Sheet1", "B18", setmeal.Sold)
+	f.SetCellValue("Sheet1", "A19", "停售套餐")
+	f.SetCellValue("Sheet1", "B19", setmeal.Discontinued)
+
+	f.SetSheetName("Sheet1", "运营数据报表")
+
+	return f, nil
 }
 
 func buildDateList(begin, end string) []string {

@@ -1,8 +1,10 @@
 package controller
 
 import (
+	"fmt"
 	"sky-takeout-go/internal/service"
 	"sky-takeout-go/internal/utils/response"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -131,4 +133,23 @@ func (rc *ReportController) Top10Statistics(c *gin.Context) {
 	}
 
 	response.Success(c, data)
+}
+
+func (rc *ReportController) Export(c *gin.Context) {
+	f, err := rc.reportService.ExportExcel()
+	if err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	buf, err := f.WriteToBuffer()
+	if err != nil {
+		response.Error(c, "生成Excel失败")
+		return
+	}
+
+	filename := fmt.Sprintf("运营数据报表_%s.xlsx", time.Now().Format("20060102"))
+	c.Header("Content-Disposition", "attachment; filename="+filename)
+	c.Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	c.Data(200, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buf.Bytes())
 }

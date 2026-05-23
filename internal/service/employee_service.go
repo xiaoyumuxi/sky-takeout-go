@@ -27,10 +27,10 @@ const (
 var phoneRegexp = regexp.MustCompile(`^1[3-9]\d{9}$`)
 
 type EmployeeService struct {
-	employeeRepository *repository.EmployeeRepository
+	employeeRepository repository.EmployeeRepositoryInterface
 }
 
-func NewEmployeeService(employeeRepository *repository.EmployeeRepository) *EmployeeService {
+func NewEmployeeService(employeeRepository repository.EmployeeRepositoryInterface) *EmployeeService {
 	return &EmployeeService{
 		employeeRepository: employeeRepository,
 	}

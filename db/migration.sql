@@ -209,7 +209,10 @@ CREATE INDEX IF NOT EXISTS idx_order_detail_order_id ON order_detail(order_id);
 -- 初始管理员账号 (密码: 123456, bcrypt 加密)
 INSERT INTO employee (id, name, username, password, phone, sex, id_number, status, create_time, update_time, create_user, update_user)
 VALUES (1, '管理员', 'admin',
-        '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH',
+        '$2a$10$1lAV8IUROz1u8tRNOtk4J.gP4SnvLr3KE/ctF/b/PVG8VWZjNwo72',
         '13800000000', '男', '110101199001010011', 1,
         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1, 1)
 ON CONFLICT (id) DO NOTHING;
+
+-- 确保序列从最大值开始，避免冲突
+SELECT setval('employee_id_seq', (SELECT MAX(id) FROM employee));

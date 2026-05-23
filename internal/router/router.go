@@ -17,6 +17,7 @@ func SetupRouter() *gin.Engine {
 	r := gin.New()
 	r.Use(middleware.Logger())
 	r.Use(gin.Recovery())
+	r.Use(middleware.CORS())
 
 	db := database.InitPostgres()
 	database.InitRedis()
@@ -169,6 +170,7 @@ func SetupRouter() *gin.Engine {
 				report.GET("/userStatistics", reportController.UserStatistics)
 				report.GET("/orderStatistics", reportController.OrderStatistics)
 				report.GET("/top10Statistics", reportController.Top10Statistics)
+				report.GET("/export", reportController.Export)
 			}
 		}
 	}
