@@ -10,6 +10,11 @@ type AppConfig struct {
 	RedisAddr     string
 	RedisPassword string
 	RedisDB       string
+
+	UploadDir    string   // 文件上传本地目录
+	ImageBaseURL string   // 图片访问基础 URL
+	MaxFileSize  int64    // 最大文件字节数 (默认 10MB)
+	AllowedExts  []string // 允许的文件扩展名
 }
 
 var Cfg = LoadConfig()
@@ -31,6 +36,10 @@ func LoadConfig() AppConfig {
 		RedisAddr:     getEnv("REDIS_ADDR", "127.0.0.1:6379"),
 		RedisPassword: getEnv("REDIS_PASSWORD", ""),
 		RedisDB:       getEnv("REDIS_DB", "0"),
+		UploadDir:     getEnv("UPLOAD_DIR", "./uploads"),
+		ImageBaseURL:  getEnv("IMAGE_BASE_URL", "http://localhost:8080/images"),
+		MaxFileSize:   10 * 1024 * 1024, // 10MB
+		AllowedExts:   []string{".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"},
 	}
 }
 

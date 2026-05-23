@@ -1,0 +1,20 @@
+### 上传图片 (multipart/form-data)
+POST http://localhost:8080/admin/common/upload
+Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJl.bXAiOiIxIiwidXNlcl9uYW1lIjoiYWRtaW4ifQ.xxx
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="test.png"
+Content-Type: image/png
+
+< ./test.png
+--boundary--
+
+### 上传图片 (base64 JSON)
+POST http://localhost:8080/admin/common/upload/base64
+Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJl.bXAiOiIxIiwidXNlcl9uYW1lIjoiYWRtaW4ifQ.xxx
+Content-Type: application/json
+
+{
+  "file": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQIHWNgAAIABQABNjN9GQAAAAlwSFlzAAAWJQAAFiUBSVIk8AAAAA0lEQVQI12P4z8BQDwAEgAF/QualzQAAAABJRU5ErkJggg=="
+}

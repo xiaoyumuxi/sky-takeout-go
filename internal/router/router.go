@@ -1,11 +1,13 @@
 package router
 
 import (
+	"sky-takeout-go/internal/config"
 	"sky-takeout-go/internal/controller"
 	"sky-takeout-go/internal/database"
 	"sky-takeout-go/internal/middleware"
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/service"
+	"sky-takeout-go/pkg/storage"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,6 +47,9 @@ func SetupRouter() *gin.Engine {
 	reportRepository := repository.NewReportRepository(db)
 	reportService := service.NewReportService(reportRepository)
 	reportController := controller.NewReportController(reportService)
+
+	localStorage := storage.NewLocalStorage(config.Cfg.UploadDir, config.Cfg.ImageBaseURL)
+	commonController := controller.NewCommonController(localStorage)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -136,6 +141,12 @@ func SetupRouter() *gin.Engine {
 				order.GET("/statistics", orderController.Statistics)
 			}
 
+			common := authAdmin.Group("/common")
+			{
+				common.POST("/upload", commonController.Upload)
+				common.POST("/upload/base64", commonController.UploadBase64)
+			}
+
 			workspace := authAdmin.Group("/workspace")
 			{
 				workspace.GET("/businessData", reportController.BusinessData)
@@ -209,6 +220,9 @@ func SetupRouter() *gin.Engine {
 			}
 		}
 	}
+
+	// 静态文件 serving：上传的图片通过 /images/ 访问
+	r.Static("/images", config.Cfg.UploadDir)
 
 	return r
 }
