@@ -8,6 +8,7 @@ import (
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/vo"
+	"sky-takeout-go/internal/ws"
 	"strings"
 	"time"
 )
@@ -18,6 +19,7 @@ type OrderService struct {
 	addressBookRepository  *repository.AddressBookRepository
 	dishRepository         *repository.DishRepository
 	setmealRepository      *repository.SetmealRepository
+	hub                    *ws.Hub
 }
 
 func NewOrderService(
@@ -26,6 +28,7 @@ func NewOrderService(
 	addressBookRepository *repository.AddressBookRepository,
 	dishRepository *repository.DishRepository,
 	setmealRepository *repository.SetmealRepository,
+	hub *ws.Hub,
 ) *OrderService {
 	return &OrderService{
 		orderRepository:        orderRepository,
@@ -33,6 +36,7 @@ func NewOrderService(
 		addressBookRepository:  addressBookRepository,
 		dishRepository:         dishRepository,
 		setmealRepository:      setmealRepository,
+		hub:                    hub,
 	}
 }
 
@@ -109,6 +113,9 @@ func (s *OrderService) Submit(req dto.OrderSubmitDTO, userID int64) (*vo.OrderSu
 	if err := s.shoppingCartRepository.Clean(userID); err != nil {
 		return nil, errors.New("清空购物车失败")
 	}
+
+	// 下单成功，推送 WebSocket 新订单提醒
+	s.hub.BroadcastNewOrder(order.ID)
 
 	return &vo.OrderSubmitVO{
 		ID:          order.ID,
@@ -198,6 +205,9 @@ func (s *OrderService) Remind(orderID int64, userID int64) error {
 	if _, err := s.orderRepository.FindByUserIDAndOrderID(userID, orderID); err != nil {
 		return err
 	}
+
+	// 催单成功，推送 WebSocket 催单提醒
+	s.hub.BroadcastRemind(orderID)
 
 	return nil
 }

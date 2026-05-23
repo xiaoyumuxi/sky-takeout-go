@@ -7,6 +7,7 @@ import (
 	"sky-takeout-go/internal/middleware"
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/service"
+	"sky-takeout-go/internal/ws"
 	"sky-takeout-go/pkg/storage"
 
 	"github.com/gin-gonic/gin"
@@ -41,8 +42,10 @@ func SetupRouter() *gin.Engine {
 	shoppingCartRepository := repository.NewShoppingCartRepository(db)
 	shoppingCartService := service.NewShoppingCartService(shoppingCartRepository, dishRepository, setmealRepository)
 	shoppingCartController := controller.NewShoppingCartController(shoppingCartService)
+	orderHub := ws.NewHub()
+	go orderHub.Run()
 	orderRepository := repository.NewOrderRepository(db)
-	orderService := service.NewOrderService(orderRepository, shoppingCartRepository, addressBookRepository, dishRepository, setmealRepository)
+	orderService := service.NewOrderService(orderRepository, shoppingCartRepository, addressBookRepository, dishRepository, setmealRepository, orderHub)
 	orderController := controller.NewOrderController(orderService)
 	reportRepository := repository.NewReportRepository(db)
 	reportService := service.NewReportService(reportRepository)
@@ -58,6 +61,9 @@ func SetupRouter() *gin.Engine {
 			"data":    "pong",
 		})
 	})
+
+	// WebSocket：订单实时提醒
+	r.GET("/ws/:clientId", ws.HandleWebSocket(orderHub))
 
 	admin := r.Group("/admin")
 	{

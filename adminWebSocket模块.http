@@ -1,0 +1,9 @@
+### 建立 WebSocket 连接（需在支持 WS 的客户端中使用）
+# 该地址对应前端 Vue 中 new WebSocket('ws://localhost:8081/ws/' + clientId)
+# 后端路径: ws://localhost:8080/ws/{clientId}
+# 连接建立后：
+#   1. 当有用户下单时，服务端推送 {"type":1,"orderId":xxx}  →  新订单提醒
+#   2. 当用户催单时，服务端推送   {"type":2,"orderId":xxx}  →  催单提醒
+# 心跳：服务端每 54 秒发送 ping，客户端需在 60 秒内回复 pong
+# 推荐使用 wscat 或浏览器控制台测试：
+#   wscat -c ws://localhost:8080/ws/test123
