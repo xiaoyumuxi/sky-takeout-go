@@ -10,6 +10,7 @@ import (
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
+	"sky-takeout-go/internal/utils/errorcode"
 	"sky-takeout-go/internal/utils/password"
 	"sky-takeout-go/internal/vo"
 	"strings"
@@ -38,15 +39,15 @@ func NewEmployeeService(employeeRepository *repository.EmployeeRepository) *Empl
 func (s *EmployeeService) Login(req dto.EmployeeLoginDTO) (*vo.EmployeeLoginVO, error) {
 	employee, err := s.employeeRepository.FindByUsername(req.Username)
 	if err != nil {
-		return nil, errors.New("用户名或密码错误")
+		return nil, errorcode.ErrEmployeePwdWrong
 	}
 
 	if !password.Matches(req.Password, employee.Password) {
-		return nil, errors.New("用户名或密码错误")
+		return nil, errorcode.ErrEmployeePwdWrong
 	}
 
 	if employee.Status == 0 {
-		return nil, errors.New("账号已被禁用")
+		return nil, errorcode.ErrEmployeeDisabled
 	}
 
 	token, err := jwtUtil.GenerateToken(employee.ID, employee.Username)
@@ -99,7 +100,7 @@ func (s *EmployeeService) Save(req dto.EmployeeSaveDTO, currentUserID int64) err
 	}
 
 	if exists {
-		return errors.New("用户名已存在")
+		return errorcode.ErrEmployeeExist
 	}
 
 	now := time.Now()
@@ -150,7 +151,7 @@ func (s *EmployeeService) Update(req dto.EmployeeUpdateDTO, currentUserID int64)
 	}
 
 	if exists {
-		return errors.New("用户名已存在")
+		return errorcode.ErrEmployeeExist
 	}
 
 	employee.Username = req.Username
@@ -176,11 +177,11 @@ func (s *EmployeeService) UpdateStatus(id int64, status int, currentUserID int64
 
 	if status == 0 {
 		if id == currentUserID {
-			return errors.New("不能禁用当前登录账号")
+			return errorcode.ErrEmployeeSelfOp
 		}
 
 		if isSuperAdmin(employee) {
-			return errors.New("不能禁用超级管理员账号")
+			return errorcode.New(errorcode.CodeEmployeeSelfOp, "不能禁用超级管理员账号")
 		}
 	}
 
@@ -208,7 +209,7 @@ func (s *EmployeeService) Delete(id int64, currentUserID int64) error {
 	}
 
 	if id == currentUserID {
-		return errors.New("不能删除当前登录账号")
+		return errorcode.New(errorcode.CodeEmployeeSelfOp, "不能删除当前登录账号")
 	}
 
 	if isSuperAdmin(employee) {
@@ -240,7 +241,7 @@ func (s *EmployeeService) UpdatePassword(employeeID int64, req dto.EmployeePassw
 	}
 
 	if !password.Matches(oldPassword, employee.Password) {
-		return errors.New("原密码错误")
+		return errorcode.ErrEmployeeOldPwdWrong
 	}
 
 	encodedPassword, err := password.Encode(newPassword)

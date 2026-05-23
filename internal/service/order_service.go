@@ -7,6 +7,7 @@ import (
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
+	"sky-takeout-go/internal/utils/errorcode"
 	"sky-takeout-go/internal/vo"
 	"sky-takeout-go/internal/ws"
 	"strings"
@@ -46,12 +47,12 @@ func (s *OrderService) Submit(req dto.OrderSubmitDTO, userID int64) (*vo.OrderSu
 		return nil, errors.New("查询购物车失败")
 	}
 	if len(carts) == 0 {
-		return nil, errors.New("购物车为空")
+		return nil, errorcode.ErrCartEmpty
 	}
 
 	address, err := s.addressBookRepository.FindByIDAndUserID(req.AddressBookID, userID)
 	if err != nil {
-		return nil, errors.New("地址信息有误")
+		return nil, errorcode.ErrAddressInvalid
 	}
 
 	now := time.Now()
