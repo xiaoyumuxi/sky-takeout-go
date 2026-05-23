@@ -199,11 +199,11 @@ func (s *ReportService) GetOrderReport(begin, end string) (*vo.OrderReportVO, er
 
 	for i, d := range dateList {
 		oc := orderCountMap[d]
-		vo := validOrderCountMap[d]
+		voc := validOrderCountMap[d]
 		totalOrderCount += oc
-		totalValidOrderCount += vo
+		totalValidOrderCount += voc
 		orderCountStrs[i] = fmt.Sprintf("%d", oc)
-		validOrderCountStrs[i] = fmt.Sprintf("%d", vo)
+		validOrderCountStrs[i] = fmt.Sprintf("%d", voc)
 	}
 
 	completionRate := 0.0
@@ -240,42 +240,47 @@ func (s *ReportService) GetTop10Report(begin, end string) (*vo.Top10ReportVO, er
 	}, nil
 }
 
-func (s *ReportService) ExportExcel() (*excelize.File, error) {
+func (s *ReportService) ExportExcel() (_ *excelize.File, err error) {
 	f := excelize.NewFile()
+	defer func() {
+		if err != nil {
+			_ = f.Close()
+		}
+	}()
 
 	business, err := s.GetBusinessData()
 	if err != nil {
 		return nil, err
 	}
 
-	f.SetCellValue("Sheet1", "A1", "今日数据概览")
-	f.SetCellValue("Sheet1", "A2", "营业额")
-	f.SetCellValue("Sheet1", "B2", business.Turnover)
-	f.SetCellValue("Sheet1", "A3", "有效订单数")
-	f.SetCellValue("Sheet1", "B3", business.ValidOrderCount)
-	f.SetCellValue("Sheet1", "A4", "订单完成率")
-	f.SetCellValue("Sheet1", "B4", business.OrderCompletionRate)
-	f.SetCellValue("Sheet1", "A5", "客单价")
-	f.SetCellValue("Sheet1", "B5", business.UnitPrice)
-	f.SetCellValue("Sheet1", "A6", "新增用户数")
-	f.SetCellValue("Sheet1", "B6", business.NewUsers)
+	_ = f.SetCellValue("Sheet1", "A1", "今日数据概览")
+	_ = f.SetCellValue("Sheet1", "A2", "营业额")
+	_ = f.SetCellValue("Sheet1", "B2", business.Turnover)
+	_ = f.SetCellValue("Sheet1", "A3", "有效订单数")
+	_ = f.SetCellValue("Sheet1", "B3", business.ValidOrderCount)
+	_ = f.SetCellValue("Sheet1", "A4", "订单完成率")
+	_ = f.SetCellValue("Sheet1", "B4", business.OrderCompletionRate)
+	_ = f.SetCellValue("Sheet1", "A5", "客单价")
+	_ = f.SetCellValue("Sheet1", "B5", business.UnitPrice)
+	_ = f.SetCellValue("Sheet1", "A6", "新增用户数")
+	_ = f.SetCellValue("Sheet1", "B6", business.NewUsers)
 
 	overview, err := s.GetOrderOverview()
 	if err != nil {
 		return nil, err
 	}
 
-	f.SetCellValue("Sheet1", "A8", "订单概览")
-	f.SetCellValue("Sheet1", "A9", "待接单")
-	f.SetCellValue("Sheet1", "B9", overview.WaitingOrders)
-	f.SetCellValue("Sheet1", "A10", "待派送")
-	f.SetCellValue("Sheet1", "B10", overview.DeliveredOrders)
-	f.SetCellValue("Sheet1", "A11", "已完成")
-	f.SetCellValue("Sheet1", "B11", overview.CompletedOrders)
-	f.SetCellValue("Sheet1", "A12", "已取消")
-	f.SetCellValue("Sheet1", "B12", overview.CancelledOrders)
-	f.SetCellValue("Sheet1", "A13", "全部订单")
-	f.SetCellValue("Sheet1", "B13", overview.AllOrders)
+	_ = f.SetCellValue("Sheet1", "A8", "订单概览")
+	_ = f.SetCellValue("Sheet1", "A9", "待接单")
+	_ = f.SetCellValue("Sheet1", "B9", overview.WaitingOrders)
+	_ = f.SetCellValue("Sheet1", "A10", "待派送")
+	_ = f.SetCellValue("Sheet1", "B10", overview.DeliveredOrders)
+	_ = f.SetCellValue("Sheet1", "A11", "已完成")
+	_ = f.SetCellValue("Sheet1", "B11", overview.CompletedOrders)
+	_ = f.SetCellValue("Sheet1", "A12", "已取消")
+	_ = f.SetCellValue("Sheet1", "B12", overview.CancelledOrders)
+	_ = f.SetCellValue("Sheet1", "A13", "全部订单")
+	_ = f.SetCellValue("Sheet1", "B13", overview.AllOrders)
 
 	dish, err := s.GetDishOverview()
 	if err != nil {
@@ -286,17 +291,17 @@ func (s *ReportService) ExportExcel() (*excelize.File, error) {
 		return nil, err
 	}
 
-	f.SetCellValue("Sheet1", "A15", "菜品/套餐概览")
-	f.SetCellValue("Sheet1", "A16", "启售菜品")
-	f.SetCellValue("Sheet1", "B16", dish.Sold)
-	f.SetCellValue("Sheet1", "A17", "停售菜品")
-	f.SetCellValue("Sheet1", "B17", dish.Discontinued)
-	f.SetCellValue("Sheet1", "A18", "启售套餐")
-	f.SetCellValue("Sheet1", "B18", setmeal.Sold)
-	f.SetCellValue("Sheet1", "A19", "停售套餐")
-	f.SetCellValue("Sheet1", "B19", setmeal.Discontinued)
+	_ = f.SetCellValue("Sheet1", "A15", "菜品/套餐概览")
+	_ = f.SetCellValue("Sheet1", "A16", "启售菜品")
+	_ = f.SetCellValue("Sheet1", "B16", dish.Sold)
+	_ = f.SetCellValue("Sheet1", "A17", "停售菜品")
+	_ = f.SetCellValue("Sheet1", "B17", dish.Discontinued)
+	_ = f.SetCellValue("Sheet1", "A18", "启售套餐")
+	_ = f.SetCellValue("Sheet1", "B18", setmeal.Sold)
+	_ = f.SetCellValue("Sheet1", "A19", "停售套餐")
+	_ = f.SetCellValue("Sheet1", "B19", setmeal.Discontinued)
 
-	f.SetSheetName("Sheet1", "运营数据报表")
+	_ = f.SetSheetName("Sheet1", "运营数据报表")
 
 	return f, nil
 }
