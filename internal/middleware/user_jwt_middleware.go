@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"sky-takeout-go/internal/database"
-	jwtUtil "sky-takeout-go/pkg/jwt"
+	jwtUtil "sky-takeout-go/internal/utils/jwt"
 
 	"github.com/gin-gonic/gin"
 )

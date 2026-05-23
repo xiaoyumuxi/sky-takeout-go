@@ -1,39 +1,39 @@
 ### 订单分页查询（全部）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单分页查询（按状态筛选 - 待接单）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10&status=2
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单分页查询（按状态筛选 - 待派送）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10&status=3
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单分页查询（按状态筛选 - 派送中）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10&status=4
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单分页查询（按订单号搜索）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10&number=20250101010101
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单分页查询（按手机号搜索）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10&phone=13811112222
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单分页查询（按时间范围）
 GET http://localhost:8080/admin/order/conditionSearch?page=1&pageSize=10&beginTime=2025-01-01%2000:00:00&endTime=2025-12-31%2023:59:59
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 查询订单详情
 GET http://localhost:8080/admin/order/details/1
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 接单
 PUT http://localhost:8080/admin/order/confirm
 Content-Type: application/json
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1
@@ -42,7 +42,7 @@ Authorization: # 这里换成token
 ### 拒单
 PUT http://localhost:8080/admin/order/reject
 Content-Type: application/json
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1,
@@ -52,7 +52,7 @@ Authorization: # 这里换成token
 ### 取消订单
 PUT http://localhost:8080/admin/order/cancel
 Content-Type: application/json
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1,
@@ -61,12 +61,12 @@ Authorization: # 这里换成token
 
 ### 派送
 PUT http://localhost:8080/admin/order/delivery/1
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 完成订单
 PUT http://localhost:8080/admin/order/complete/1
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
 
 ### 订单统计（待接单/待派送/派送中数量）
 GET http://localhost:8080/admin/order/statistics
-Authorization: # 这里换成token
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token

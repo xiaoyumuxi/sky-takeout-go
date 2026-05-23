@@ -10,12 +10,12 @@ import (
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
+	"sky-takeout-go/internal/utils/password"
 	"sky-takeout-go/internal/vo"
-	"sky-takeout-go/pkg/password"
 	"strings"
 	"time"
 
-	jwtUtil "sky-takeout-go/pkg/jwt"
+	jwtUtil "sky-takeout-go/internal/utils/jwt"
 )
 
 const (

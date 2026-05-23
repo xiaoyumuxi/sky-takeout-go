@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"sky-takeout-go/internal/config"
-	"sky-takeout-go/pkg/response"
-	"sky-takeout-go/pkg/storage"
+	"sky-takeout-go/internal/utils/response"
+	"sky-takeout-go/internal/utils/storage"
 
 	"github.com/gin-gonic/gin"
 )

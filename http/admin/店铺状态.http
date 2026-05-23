@@ -1,0 +1,11 @@
+### 查询店铺状态
+GET http://localhost:8080/admin/shop/status
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 设置店铺营业
+PUT http://localhost:8080/admin/shop/1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 设置店铺打烊
+PUT http://localhost:8080/admin/shop/0
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token

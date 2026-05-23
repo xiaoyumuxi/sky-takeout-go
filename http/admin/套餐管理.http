@@ -1,0 +1,58 @@
+### 新增套餐
+POST http://localhost:8080/admin/setmeal
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "name": "超值午餐",
+  "categoryId": 2,
+  "price": 38.00,
+  "image": "https://example.com/setmeal.jpg",
+  "detail": "经济实惠",
+  "status": 1,
+  "setmealDishes": [
+    {"dishId": 1, "copies": 1}
+  ]
+}
+
+### 套餐分页查询
+GET http://localhost:8080/admin/setmeal/page?page=1&pageSize=10&name=
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据 ID 查询套餐详情
+GET http://localhost:8080/admin/setmeal/1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 修改套餐
+PUT http://localhost:8080/admin/setmeal
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "id": 1,
+  "name": "超值午餐（升级版）",
+  "categoryId": 2,
+  "price": 48.00,
+  "image": "https://example.com/setmeal.jpg",
+  "detail": "更加丰盛",
+  "status": 1,
+  "setmealDishes": [
+    {"dishId": 1, "copies": 2}
+  ]
+}
+
+### 起售套餐
+POST http://localhost:8080/admin/setmeal/status/1?id=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 停售套餐
+POST http://localhost:8080/admin/setmeal/status/0?id=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据分类 ID 查询套餐
+GET http://localhost:8080/admin/setmeal/list?categoryId=2
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 删除套餐
+DELETE http://localhost:8080/admin/setmeal?ids=1,2
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token

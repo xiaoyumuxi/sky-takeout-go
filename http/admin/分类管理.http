@@ -1,0 +1,60 @@
+### 新增分类（菜品）
+POST http://localhost:8080/admin/category
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "name": "川菜",
+  "type": 1,
+  "sort": 1
+}
+
+### 新增分类（套餐）
+POST http://localhost:8080/admin/category
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "name": "超值套餐",
+  "type": 2,
+  "sort": 1
+}
+
+### 分类分页查询
+GET http://localhost:8080/admin/category/page?page=1&pageSize=10
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据类型查询分类列表（菜品）
+GET http://localhost:8080/admin/category/list?type=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据类型查询分类列表（套餐）
+GET http://localhost:8080/admin/category/list?type=2
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据 ID 查询分类
+GET http://localhost:8080/admin/category/1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 修改分类
+PUT http://localhost:8080/admin/category
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "id": 1,
+  "name": "湘菜",
+  "sort": 2
+}
+
+### 启用分类
+PUT http://localhost:8080/admin/category/status/1?id=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 停用分类
+PUT http://localhost:8080/admin/category/status/0?id=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 删除分类
+DELETE http://localhost:8080/admin/category/1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token

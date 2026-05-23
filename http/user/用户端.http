@@ -9,10 +9,11 @@ Content-Type: application/json
   "avatar": ""
 }
 
+
 ### 新增地址
 POST http://localhost:8080/user/addressBook
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "consignee": "张三",
@@ -31,20 +32,20 @@ Authorization: # 这里换成用户token
 
 ### 查询地址列表
 GET http://localhost:8080/user/addressBook/list
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 查询默认地址
 GET http://localhost:8080/user/addressBook/default
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 根据 ID 查询地址
 GET http://localhost:8080/user/addressBook/1
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 设置默认地址
 PUT http://localhost:8080/user/addressBook/default
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1
@@ -53,7 +54,7 @@ Authorization: # 这里换成用户token
 ### 修改地址
 PUT http://localhost:8080/user/addressBook
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1,
@@ -73,12 +74,12 @@ Authorization: # 这里换成用户token
 
 ### 删除地址
 DELETE http://localhost:8080/user/addressBook/1
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 用户端菜品浏览
 GET http://localhost:8080/user/dish/list?categoryId=1
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 用户端套餐浏览
 GET http://localhost:8080/user/setmeal/list?categoryId=2
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token

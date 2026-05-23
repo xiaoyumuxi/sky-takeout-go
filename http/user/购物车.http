@@ -1,7 +1,7 @@
 ### 添加菜品到购物车
 POST http://localhost:8080/user/shoppingCart/add
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "dishId": 1,
@@ -11,7 +11,7 @@ Authorization: # 这里换成用户token
 ### 添加套餐到购物车
 POST http://localhost:8080/user/shoppingCart/add
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "setmealId": 1
@@ -19,12 +19,12 @@ Authorization: # 这里换成用户token
 
 ### 查询购物车
 GET http://localhost:8080/user/shoppingCart/list
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 减少购物车单项数量
 POST http://localhost:8080/user/shoppingCart/sub
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "dishId": 1,
@@ -34,7 +34,7 @@ Authorization: # 这里换成用户token
 ### 修改购物车数量
 PUT http://localhost:8080/user/shoppingCart
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1,
@@ -43,8 +43,8 @@ Authorization: # 这里换成用户token
 
 ### 删除购物车单项
 DELETE http://localhost:8080/user/shoppingCart/1
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 清空购物车
 DELETE http://localhost:8080/user/shoppingCart/clean
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token

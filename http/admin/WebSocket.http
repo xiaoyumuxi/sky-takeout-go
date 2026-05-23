@@ -1,0 +1,7 @@
+### WebSocket 订单实时通知
+# 使用 wscat 测试: wscat -c ws://localhost:8080/ws/test123
+#
+# 连接建立后服务端推送消息格式:
+#   新订单:  {"type":1, "orderId": 123}
+#   催单:    {"type":2, "orderId": 456}
+# 心跳: 服务端每 54 秒 ping，客户端 60 秒未 pong 则断开

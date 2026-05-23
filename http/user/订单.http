@@ -1,7 +1,7 @@
-### 用户下单（需要先添加购物车和地址）
+### 用户下单（需先添加购物车和地址）
 POST http://localhost:8080/user/order/submit
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "addressBookId": 1,
@@ -16,7 +16,7 @@ Authorization: # 这里换成用户token
 ### 模拟支付
 POST http://localhost:8080/user/order/payment
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "orderNumber": "这里填订单号",
@@ -25,24 +25,24 @@ Authorization: # 这里换成用户token
 
 ### 用户查询订单列表
 GET http://localhost:8080/user/order/list?page=1&pageSize=10
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 用户查询订单列表（按状态筛选 - 待付款）
 GET http://localhost:8080/user/order/list?page=1&pageSize=10&status=1
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 用户查询订单列表（按状态筛选 - 已完成）
 GET http://localhost:8080/user/order/list?page=1&pageSize=10&status=5
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 用户查询订单详情
 GET http://localhost:8080/user/order/orderDetail/1
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 ### 用户取消订单
 PUT http://localhost:8080/user/order/cancel
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1,
@@ -52,7 +52,7 @@ Authorization: # 这里换成用户token
 ### 催单
 POST http://localhost:8080/user/order/remind
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1
@@ -61,7 +61,7 @@ Authorization: # 这里换成用户token
 ### 再来一单（将历史订单明细重新加入购物车）
 POST http://localhost:8080/user/order/again
 Content-Type: application/json
-Authorization: # 这里换成用户token
+Authorization: # 用户端登录后会自动设置，也可手动粘贴 token
 
 {
   "id": 1

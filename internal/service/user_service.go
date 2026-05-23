@@ -8,8 +8,8 @@ import (
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/model"
 	"sky-takeout-go/internal/repository"
+	jwtUtil "sky-takeout-go/internal/utils/jwt"
 	"sky-takeout-go/internal/vo"
-	jwtUtil "sky-takeout-go/pkg/jwt"
 	"strings"
 	"time"
 )

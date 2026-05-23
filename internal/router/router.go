@@ -7,8 +7,8 @@ import (
 	"sky-takeout-go/internal/middleware"
 	"sky-takeout-go/internal/repository"
 	"sky-takeout-go/internal/service"
+	"sky-takeout-go/internal/utils/storage"
 	"sky-takeout-go/internal/ws"
-	"sky-takeout-go/pkg/storage"
 
 	"github.com/gin-gonic/gin"
 )

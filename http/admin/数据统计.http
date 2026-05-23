@@ -1,0 +1,31 @@
+### 今日数据概览
+GET http://localhost:8080/admin/workspace/businessData
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 订单管理概览
+GET http://localhost:8080/admin/workspace/overviewOrders
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 菜品总览
+GET http://localhost:8080/admin/workspace/overviewDishes
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 套餐总览
+GET http://localhost:8080/admin/workspace/overviewSetmeals
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 营业额统计（近7天）
+GET http://localhost:8080/admin/report/turnoverStatistics?begin=2026-05-17&end=2026-05-23
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 用户统计（近7天）
+GET http://localhost:8080/admin/report/userStatistics?begin=2026-05-17&end=2026-05-23
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 订单统计（近7天）
+GET http://localhost:8080/admin/report/orderStatistics?begin=2026-05-17&end=2026-05-23
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 销量排名 Top10（近7天）
+GET http://localhost:8080/admin/report/top10Statistics?begin=2026-05-17&end=2026-05-23
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token

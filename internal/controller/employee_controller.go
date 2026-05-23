@@ -3,7 +3,7 @@ package controller
 import (
 	"sky-takeout-go/internal/dto"
 	"sky-takeout-go/internal/service"
-	"sky-takeout-go/pkg/response"
+	"sky-takeout-go/internal/utils/response"
 	"strconv"
 
 	"github.com/gin-gonic/gin"

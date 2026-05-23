@@ -1,0 +1,58 @@
+### 新增菜品及口味
+POST http://localhost:8080/admin/dish
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "name": "宫保鸡丁",
+  "categoryId": 1,
+  "price": 28.00,
+  "image": "https://example.com/image.jpg",
+  "detail": "经典川菜",
+  "status": 1,
+  "flavors": [
+    {"name": "辣度", "list": "[\"不辣\",\"微辣\",\"中辣\",\"重辣\"]"}
+  ]
+}
+
+### 菜品分页查询
+GET http://localhost:8080/admin/dish/page?page=1&pageSize=10&name=
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据 ID 查询菜品及口味
+GET http://localhost:8080/admin/dish/1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 修改菜品及口味
+PUT http://localhost:8080/admin/dish
+Content-Type: application/json
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+{
+  "id": 1,
+  "name": "宫保鸡丁（改进版）",
+  "categoryId": 1,
+  "price": 32.00,
+  "image": "https://example.com/image.jpg",
+  "detail": "经典川菜，味道更好",
+  "status": 1,
+  "flavors": [
+    {"name": "辣度", "list": "[\"不辣\",\"微辣\",\"中辣\",\"重辣\"]"}
+  ]
+}
+
+### 起售菜品
+POST http://localhost:8080/admin/dish/status/1?id=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 停售菜品
+POST http://localhost:8080/admin/dish/status/0?id=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 根据分类 ID 查询菜品
+GET http://localhost:8080/admin/dish/list?categoryId=1
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
+
+### 删除菜品
+DELETE http://localhost:8080/admin/dish?ids=1,2
+Authorization: # 管理端登录后会自动设置，也可手动粘贴 token
