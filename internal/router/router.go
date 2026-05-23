@@ -39,6 +39,9 @@ func SetupRouter() *gin.Engine {
 	shoppingCartRepository := repository.NewShoppingCartRepository(db)
 	shoppingCartService := service.NewShoppingCartService(shoppingCartRepository, dishRepository, setmealRepository)
 	shoppingCartController := controller.NewShoppingCartController(shoppingCartService)
+	orderRepository := repository.NewOrderRepository(db)
+	orderService := service.NewOrderService(orderRepository, shoppingCartRepository, addressBookRepository, dishRepository, setmealRepository)
+	orderController := controller.NewOrderController(orderService)
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -117,6 +120,18 @@ func SetupRouter() *gin.Engine {
 				shop.GET("/status", shopController.GetStatus)
 				shop.PUT("/:status", shopController.SetStatus)
 			}
+
+			order := authAdmin.Group("/order")
+			{
+				order.GET("/conditionSearch", orderController.Page)
+				order.GET("/details/:id", orderController.GetDetail)
+				order.PUT("/confirm", orderController.Confirm)
+				order.PUT("/reject", orderController.Reject)
+				order.PUT("/cancel", orderController.Cancel)
+				order.PUT("/delivery/:id", orderController.Delivery)
+				order.PUT("/complete/:id", orderController.Complete)
+				order.GET("/statistics", orderController.Statistics)
+			}
 		}
 	}
 
@@ -161,6 +176,17 @@ func SetupRouter() *gin.Engine {
 				shoppingCart.PUT("", shoppingCartController.UpdateNumber)
 				shoppingCart.DELETE("", shoppingCartController.Delete)
 				shoppingCart.DELETE("/:id", shoppingCartController.Delete)
+			}
+
+			order := authUser.Group("/order")
+			{
+				order.POST("/submit", orderController.Submit)
+				order.POST("/payment", orderController.Payment)
+				order.GET("/list", orderController.UserList)
+				order.GET("/orderDetail/:id", orderController.UserDetail)
+				order.PUT("/cancel", orderController.UserCancel)
+				order.POST("/remind", orderController.Remind)
+				order.POST("/again", orderController.Again)
 			}
 		}
 	}
