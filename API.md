@@ -15,7 +15,7 @@
 ```json
 {
   "code": 1,
-  "message": "success",
+  "msg": "success",
   "data": {}
 }
 ```
@@ -23,7 +23,7 @@
 | 字段 | 说明 |
 |------|------|
 | `code` | 1 = 成功，其他 = 错误码（见错误码表） |
-| `message` | 提示信息 |
+| `msg` | 提示信息 |
 | `data` | 响应数据，可为 null |
 
 ### 分页响应
@@ -31,7 +31,7 @@
 ```json
 {
   "code": 1,
-  "message": "success",
+  "msg": "success",
   "data": {
     "total": 100,
     "records": []
@@ -266,7 +266,7 @@ Authorization: Bearer <token>
 | oldPassword | string | 是 | 原密码 |
 | newPassword | string | 是 | 新密码（6-15位非空字符） |
 
-别名路由: `PUT /admin/employee/fixpwd`
+别名路由: `PUT /admin/employee/fixpwd`, `PUT /admin/employee/editPassword`
 
 ---
 
@@ -707,6 +707,123 @@ Authorization: Bearer <token>
 
 **响应**: Excel 文件下载（.xlsx），包含今日营业额、订单概览、菜品/套餐概览。
 
+### 7.6 经营报表（Chart/报表）
+
+管理端经营报表接口，供前端 `chart/index.vue` 使用。
+
+#### 7.6.1 单日金额汇总
+
+```
+GET /admin/report/amountCollect/:date
+```
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| date | path | 日期 (YYYY-MM-DD) |
+
+**响应**: `AmountCollectVO` — `{totalAmount, paidAmount, unpaidAmount, personCount}`
+
+#### 7.6.2 时段汇总
+
+```
+GET /admin/report/dayCollect/:start/:end
+```
+
+| 参数 | 说明 |
+|------|------|
+| start | 开始日期 |
+| end | 结束日期 |
+
+**响应**: `DayCollectVO[]` — 每日金额/订单统计列表
+
+#### 7.6.3 小时维度统计
+
+```
+GET /admin/report/hourCollect/:type/:date
+```
+
+| 参数 | 说明 |
+|------|------|
+| type | 1=金额, 2=订单数 |
+| date | 日期 |
+
+#### 7.6.4 时段金额汇总
+
+```
+GET /admin/report/dayAmountCollect/:type/:start/:end
+```
+
+| 参数 | 说明 |
+|------|------|
+| type | 1=金额, 2=订单数 |
+| start/end | 日期范围 |
+
+#### 7.6.5 支付方式统计（单日）
+
+```
+GET /admin/report/payTypeCollect/:date
+```
+
+**响应**: `PayTypeItemVO[]` — `{payMethod, count, amount}`
+
+#### 7.6.6 支付方式统计（时段）
+
+```
+GET /admin/report/datePayTypeCollect/:start/:end
+```
+
+#### 7.6.7 优惠统计（单日）
+
+```
+GET /admin/report/privilegeCollect/:date
+```
+
+**响应**: `PrivilegeVO[]` — 各优惠类型使用次数与金额
+
+#### 7.6.8 优惠统计（时段）
+
+```
+GET /admin/report/privilegeByDate/:start/:end
+```
+
+#### 7.6.9 分类销量（单日）
+
+```
+GET /admin/report/categoryCollect/:type/:date
+```
+
+| 参数 | 说明 |
+|------|------|
+| type | 1=菜品, 2=套餐 |
+
+#### 7.6.10 分类销量（时段）
+
+```
+GET /admin/report/dateCategoryCollect/:type/:start/:end
+```
+
+#### 7.6.11 菜品销量排名（单日）
+
+```
+GET /admin/report/currentDishRank/:date
+```
+
+**响应**: `DishSalesRanking[]` — `{name, number}`
+
+#### 7.6.12 菜品销量排名（时段）
+
+```
+GET /admin/report/dishRankForDate/:start/:end
+```
+
+### 7.7 路由别名
+
+| 别名 | 等价路由 | 说明 |
+|------|----------|------|
+| `GET /admin/report/ordersStatistics` | `/admin/report/orderStatistics` | 订单统计别名 |
+| `GET /admin/report/top10` | `/admin/report/top10Statistics` | Top10 别名 |
+| `GET /admin/report/dataOverView` | `/admin/workspace/businessData` | 数据概览别名 |
+
 ---
 
 ## 8. 文件上传 `/admin/common`
@@ -725,7 +842,16 @@ Content-Type: multipart/form-data
 
 **响应**: `{"url": "http://localhost:8080/images/xxx.jpg"}`
 
-### 8.2 Base64 图片上传
+### 8.2 文件下载
+
+```
+GET /admin/common/download?filename=xxx.jpg
+Authorization: Bearer <token>
+```
+
+下载已上传的文件（管理端）。
+
+### 8.3 Base64 图片上传
 
 ```
 POST /admin/common/upload/base64
@@ -843,6 +969,29 @@ Authorization: Bearer <user_token>
 ```
 
 **响应**: `SetmealVO[]`（仅返回启售的套餐）
+
+### 9.5 用户端文件下载
+
+```
+GET /user/common/download?filename=xxx.jpg
+Authorization: Bearer <user_token>
+```
+
+### 9.6 店铺信息
+
+```
+GET /user/shop/status
+Authorization: Bearer <user_token>
+```
+
+获取店铺营业状态。
+
+```
+GET /user/shop/phone
+Authorization: Bearer <user_token>
+```
+
+获取店铺联系电话。
 
 ---
 
@@ -1047,6 +1196,7 @@ Authorization: Bearer <token>
 |------|------|--------|
 | 接单 | `/admin/order/confirm` | `{"id": 1}` |
 | 拒单 | `/admin/order/reject` | `{"id": 1, "rejectionReason": "库存不足"}` |
+| 拒单（别名） | `/admin/order/rejection` | `{"id": 1, "rejectionReason": "..."}` |
 | 取消 | `/admin/order/cancel` | `{"id": 1, "cancelReason": "..."}` |
 | 派送 | `/admin/order/delivery/:id` | 无 |
 | 完成 | `/admin/order/complete/:id` | 无 |
@@ -1070,7 +1220,51 @@ Authorization: Bearer <token>
 
 ---
 
-## 13. WebSocket 实时通知
+## 13. 系统消息 `/admin/messages`
+
+管理端系统消息（订单提醒、催单记录），需要管理端 JWT。
+
+### 13.1 消息分页查询
+
+```
+GET /admin/messages/page
+Authorization: Bearer <token>
+```
+
+| 参数 | 说明 |
+|------|------|
+| page / pageSize | 分页参数 |
+
+### 13.2 未读消息数
+
+```
+GET /admin/messages/countUnread
+Authorization: Bearer <token>
+```
+
+**响应**: `{"code": 1, "msg": "success", "data": 5}`
+
+### 13.3 标记已读
+
+```
+PUT /admin/messages/:id
+Authorization: Bearer <token>
+```
+
+### 13.4 批量标记已读
+
+```
+PUT /admin/messages/batch
+Authorization: Bearer <token>
+```
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| ids | int[] | 消息 ID 数组 |
+
+---
+
+## 14. WebSocket 实时通知
 
 ```
 ws://localhost:8080/ws/:clientId
@@ -1094,7 +1288,7 @@ ws://localhost:8080/ws/:clientId
 
 ---
 
-## 14. 其他
+## 15. 其他
 
 ### 健康检查
 
@@ -1102,7 +1296,7 @@ ws://localhost:8080/ws/:clientId
 GET /ping
 ```
 
-**响应**: `{"code": 1, "message": "success", "data": "pong"}`
+**响应**: `{"code": 1, "msg": "success", "data": "pong"}`
 
 ### 静态文件
 

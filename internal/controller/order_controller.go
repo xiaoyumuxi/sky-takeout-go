@@ -64,6 +64,27 @@ func (oc *OrderController) Payment(c *gin.Context) {
 	response.Success(c, nil)
 }
 
+func (oc *OrderController) PaymentCompat(c *gin.Context) {
+	var req dto.OrderPaymentDTO
+	if err := c.ShouldBind(&req); err != nil {
+		response.Error(c, "参数错误")
+		return
+	}
+
+	userID, ok := getCurrentUserID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	if err := oc.orderService.Payment(req, userID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}
+
 func (oc *OrderController) UserList(c *gin.Context) {
 	var req dto.UserOrderPageQueryDTO
 
@@ -131,6 +152,27 @@ func (oc *OrderController) UserCancel(c *gin.Context) {
 	response.Success(c, nil)
 }
 
+func (oc *OrderController) UserCancelByID(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, "订单ID错误")
+		return
+	}
+
+	userID, ok := getCurrentUserID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	if err := oc.orderService.UserCancel(id, userID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}
+
 func (oc *OrderController) Remind(c *gin.Context) {
 	var req struct {
 		ID int64 `json:"id"`
@@ -155,6 +197,27 @@ func (oc *OrderController) Remind(c *gin.Context) {
 	response.Success(c, nil)
 }
 
+func (oc *OrderController) RemindByID(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, "订单ID错误")
+		return
+	}
+
+	userID, ok := getCurrentUserID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	if err := oc.orderService.Remind(id, userID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}
+
 func (oc *OrderController) Again(c *gin.Context) {
 	var req struct {
 		ID int64 `json:"id"`
@@ -172,6 +235,27 @@ func (oc *OrderController) Again(c *gin.Context) {
 	}
 
 	if err := oc.orderService.Again(req.ID, userID); err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+
+	response.Success(c, nil)
+}
+
+func (oc *OrderController) AgainByID(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, "订单ID错误")
+		return
+	}
+
+	userID, ok := getCurrentUserID(c)
+	if !ok {
+		response.Error(c, "未登录")
+		return
+	}
+
+	if err := oc.orderService.Again(id, userID); err != nil {
 		response.Error(c, err.Error())
 		return
 	}

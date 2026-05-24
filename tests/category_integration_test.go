@@ -31,7 +31,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -43,7 +43,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("page failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("page failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 
 		var pageData struct {
@@ -71,7 +71,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -82,7 +82,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("list failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("list failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -99,7 +99,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("update failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("update failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -110,7 +110,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("toggle failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("toggle failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -121,7 +121,7 @@ func TestCategoryCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 }

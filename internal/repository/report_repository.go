@@ -210,3 +210,187 @@ func (r *ReportRepository) GetTop10ByDateRange(begin, end string) ([]SalesRankin
 		Scan(&results).Error
 	return results, err
 }
+
+// === Chart queries ===
+
+// HourAmount 按小时聚合金额
+type HourAmount struct {
+	Hour   int
+	Amount float64
+}
+
+// HourCount 按小时聚合单数
+type HourCount struct {
+	Hour  int
+	Count int64
+}
+
+func (r *ReportRepository) GetHourlyAmountByDate(date string) ([]HourAmount, error) {
+	var results []HourAmount
+	err := r.db.Model(&model.Orders{}).
+		Select("EXTRACT(HOUR FROM order_time)::int AS hour, COALESCE(SUM(amount), 0) AS amount").
+		Where("DATE(order_time) = ? AND status = 5", date).
+		Group("hour").
+		Order("hour ASC").
+		Scan(&results).Error
+	return results, err
+}
+
+func (r *ReportRepository) GetHourlyCountByDate(date string) ([]HourCount, error) {
+	var results []HourCount
+	err := r.db.Model(&model.Orders{}).
+		Select("EXTRACT(HOUR FROM order_time)::int AS hour, COUNT(*) AS count").
+		Where("DATE(order_time) = ? AND status = 5", date).
+		Group("hour").
+		Order("hour ASC").
+		Scan(&results).Error
+	return results, err
+}
+
+// PayMethodCount 支付方式聚合
+type PayMethodCount struct {
+	PayMethod int
+	Amount    float64
+}
+
+func (r *ReportRepository) GetPayMethodStatsByDate(date string) ([]PayMethodCount, error) {
+	var results []PayMethodCount
+	err := r.db.Model(&model.Orders{}).
+		Select("pay_method, COALESCE(SUM(amount), 0) AS amount").
+		Where("DATE(order_time) = ? AND status = 5", date).
+		Group("pay_method").
+		Scan(&results).Error
+	return results, err
+}
+
+func (r *ReportRepository) GetPayMethodStatsByDateRange(begin, end string) ([]PayMethodCount, error) {
+	var results []PayMethodCount
+	err := r.db.Model(&model.Orders{}).
+		Select("pay_method, COALESCE(SUM(amount), 0) AS amount").
+		Where("DATE(order_time) BETWEEN ? AND ? AND status = 5", begin, end).
+		Group("pay_method").
+		Scan(&results).Error
+	return results, err
+}
+
+func (r *ReportRepository) GetDailyAmountCollect(date string) (*model.Orders, error) {
+	var result model.Orders
+	err := r.db.Model(&model.Orders{}).
+		Select("COALESCE(SUM(amount), 0) AS amount, COUNT(*) AS tableware_number").
+		Where("DATE(order_time) = ?", date).
+		Scan(&result).Error
+	return &result, err
+}
+
+func (r *ReportRepository) GetPaidAmountByDate(date string) (float64, error) {
+	var total float64
+	err := r.db.Model(&model.Orders{}).
+		Select("COALESCE(SUM(amount), 0)").
+		Where("DATE(order_time) = ? AND status = 5", date).
+		Scan(&total).Error
+	return total, err
+}
+
+func (r *ReportRepository) GetUnpaidAmountByDate(date string) (float64, error) {
+	var total float64
+	err := r.db.Model(&model.Orders{}).
+		Select("COALESCE(SUM(amount), 0)").
+		Where("DATE(order_time) = ? AND status != 5 AND status != 6", date).
+		Scan(&total).Error
+	return total, err
+}
+
+func (r *ReportRepository) GetPersonCountByDate(date string) (int64, error) {
+	var count int64
+	err := r.db.Model(&model.Orders{}).
+		Where("DATE(order_time) = ?", date).
+		Select("COUNT(DISTINCT user_id)").
+		Scan(&count).Error
+	return count, err
+}
+
+// CategorySales 分类销售聚合
+type CategorySales struct {
+	Name  string
+	Value float64
+	Count int64
+}
+
+func (r *ReportRepository) GetCategorySalesByDate(date string) ([]CategorySales, error) {
+	var results []CategorySales
+	err := r.db.Table("order_detail").
+		Select("order_detail.name, SUM(order_detail.amount) AS value, SUM(order_detail.number) AS count").
+		Joins("JOIN orders ON orders.id = order_detail.order_id").
+		Where("DATE(orders.order_time) = ? AND orders.status = 5", date).
+		Group("order_detail.name").
+		Order("value DESC").
+		Scan(&results).Error
+	return results, err
+}
+
+func (r *ReportRepository) GetCategorySalesByDateRange(begin, end string) ([]CategorySales, error) {
+	var results []CategorySales
+	err := r.db.Table("order_detail").
+		Select("order_detail.name, SUM(order_detail.amount) AS value, SUM(order_detail.number) AS count").
+		Joins("JOIN orders ON orders.id = order_detail.order_id").
+		Where("DATE(orders.order_time) BETWEEN ? AND ? AND orders.status = 5", begin, end).
+		Group("order_detail.name").
+		Order("value DESC").
+		Scan(&results).Error
+	return results, err
+}
+
+// DishSalesRanking 菜品销售排行
+type DishSalesRanking struct {
+	Name  string
+	Total float64
+	Count int64
+}
+
+func (r *ReportRepository) GetDishRankingByDate(date string) ([]DishSalesRanking, error) {
+	var results []DishSalesRanking
+	err := r.db.Table("order_detail").
+		Select("name, SUM(amount) AS total, SUM(number) AS count").
+		Joins("JOIN orders ON orders.id = order_detail.order_id").
+		Where("DATE(orders.order_time) = ? AND orders.status = 5", date).
+		Group("name").
+		Order("total DESC").
+		Limit(20).
+		Scan(&results).Error
+	return results, err
+}
+
+func (r *ReportRepository) GetDishRankingByDateRange(begin, end string) ([]DishSalesRanking, error) {
+	var results []DishSalesRanking
+	err := r.db.Table("order_detail").
+		Select("name, SUM(amount) AS total, SUM(number) AS count").
+		Joins("JOIN orders ON orders.id = order_detail.order_id").
+		Where("DATE(orders.order_time) BETWEEN ? AND ? AND orders.status = 5", begin, end).
+		Group("name").
+		Order("total DESC").
+		Limit(20).
+		Scan(&results).Error
+	return results, err
+}
+
+// DateAmount 按日期聚合金额
+type DateAmount struct {
+	Date   string
+	Amount float64
+	Count  int64
+}
+
+func (r *ReportRepository) GetAmountByDateRange(begin, end string) ([]DateAmount, error) {
+	var results []DateAmount
+	err := r.db.Model(&model.Orders{}).
+		Select("DATE(order_time) AS date, COALESCE(SUM(amount), 0) AS amount, COUNT(*) AS count").
+		Where("DATE(order_time) BETWEEN ? AND ? AND status = 5", begin, end).
+		Group("DATE(order_time)").
+		Order("DATE(order_time) ASC").
+		Scan(&results).Error
+	return results, err
+}
+
+func (r *ReportRepository) GetAmountByDateRangeWithType(begin, end string) ([]DateAmount, error) {
+	return r.GetAmountByDateRange(begin, end)
+}

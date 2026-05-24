@@ -24,7 +24,6 @@ func (cc *CategoryController) Save(c *gin.Context) {
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		response.Error(c, "参数错误")
-		return
 	}
 
 	currentUserID, ok := getCurrentEmployeeID(c)

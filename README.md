@@ -2,6 +2,8 @@
 
 苍穹外卖 Go 语言实现，基于 Gin + GORM + PostgreSQL + Redis。
 
+前端基于 Vue 2 + TypeScript（vue-typescript-admin-template）。
+
 ## 技术栈
 
 - **框架**: Gin
@@ -45,12 +47,26 @@ go run main.go
 docker compose up -d
 ```
 
+### 前端启动（开发环境）
+
+```bash
+# 需要 Node.js 16+（Node 17+ 需设置 OpenSSL 兼容）
+cd frontend/vue
+npm install
+NODE_OPTIONS=--openssl-legacy-provider npm run serve
+```
+
+前端默认代理 `/api` 请求到 `http://localhost:8080`（后端地址），启动后访问 `http://localhost:8082`。
+
+> **注意**: Node.js 17+ 需设置 `NODE_OPTIONS=--openssl-legacy-provider` 环境变量以兼容 webpack 4。
+
 ## 项目结构
 
 ```
 ├── main.go                          # 入口
 ├── db/
 │   └── migration.sql                # 数据库建表与种子数据
+├── frontend/vue/                    # Vue 2 + TypeScript 前端
 ├── internal/
 │   ├── config/                      # 配置读取
 │   ├── controller/                  # 控制器层
@@ -69,7 +85,8 @@ docker compose up -d
 │   │   └── storage/                 # 文件存储
 │   ├── vo/                          # 响应结构
 │   └── ws/                          # WebSocket
-└── http/                            # HTTP 测试文件
+├── http/                            # HTTP 测试文件
+└── tests/                           # 集成测试
 ```
 
 ## 环境变量
@@ -94,9 +111,11 @@ docker compose up -d
 - 菜品管理：新增、分页、详情、修改、删除、批量删除、启售/停售
 - 套餐管理：新增、分页、详情、修改、删除、批量删除、启售/停售
 - 订单管理：分页、详情、接单、拒单、取消、派送、完成、统计
-- 数据统计：今日概览、营业额、用户、订单统计、销量排名 Top10
+- 数据统计：今日概览、营业额、用户、订单统计、销量排名 Top10、经营报表（时段分析/支付方式/优惠统计/分类销量/菜品排名）
 - 店铺状态：设置/查询营业状态
-- 文件上传：通用文件上传
+- 文件上传/下载：通用文件上传下载
+- 系统消息：分页、未读数、已读标记
+- Excel 导出：运营数据报表导出
 
 ### 用户端 `/user/*`
 

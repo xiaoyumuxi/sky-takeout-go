@@ -56,6 +56,7 @@ func SetupRouter() *gin.Engine {
 
 	localStorage := storage.NewLocalStorage(config.Cfg.UploadDir, config.Cfg.ImageBaseURL)
 	commonController := controller.NewCommonController(localStorage)
+	messageController := controller.NewMessageController()
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -92,6 +93,7 @@ func SetupRouter() *gin.Engine {
 				authEmployee.DELETE("/delete/:id", employeeController.Delete)
 				authEmployee.PUT("/password", employeeController.UpdatePassword)
 				authEmployee.PUT("/fixpwd", employeeController.UpdatePassword)
+				authEmployee.PUT("/editPassword", employeeController.UpdatePassword)
 				authEmployee.POST("/logout", employeeController.Logout)
 			}
 
@@ -144,6 +146,7 @@ func SetupRouter() *gin.Engine {
 				order.GET("/details/:id", orderController.GetDetail)
 				order.PUT("/confirm", orderController.Confirm)
 				order.PUT("/reject", orderController.Reject)
+				order.PUT("/rejection", orderController.Reject)
 				order.PUT("/cancel", orderController.Cancel)
 				order.PUT("/delivery/:id", orderController.Delivery)
 				order.PUT("/complete/:id", orderController.Complete)
@@ -154,6 +157,7 @@ func SetupRouter() *gin.Engine {
 			{
 				common.POST("/upload", commonController.Upload)
 				common.POST("/upload/base64", commonController.UploadBase64)
+				common.GET("/download", commonController.Download)
 			}
 
 			workspace := authAdmin.Group("/workspace")
@@ -169,8 +173,33 @@ func SetupRouter() *gin.Engine {
 				report.GET("/turnoverStatistics", reportController.TurnoverStatistics)
 				report.GET("/userStatistics", reportController.UserStatistics)
 				report.GET("/orderStatistics", reportController.OrderStatistics)
+				report.GET("/ordersStatistics", reportController.OrderStatistics)
 				report.GET("/top10Statistics", reportController.Top10Statistics)
+				report.GET("/top10", reportController.Top10Statistics)
+				report.GET("/dataOverView", reportController.DataOverview)
 				report.GET("/export", reportController.Export)
+
+				// 经营报表 (chart/index.vue)
+				report.GET("/amountCollect/:date", reportController.AmountCollect)
+				report.GET("/dayCollect/:start/:end", reportController.DayCollect)
+				report.GET("/hourCollect/:type/:date", reportController.HourCollect)
+				report.GET("/dayAmountCollect/:type/:start/:end", reportController.DayAmountCollect)
+				report.GET("/payTypeCollect/:date", reportController.PayTypeCollect)
+				report.GET("/datePayTypeCollect/:start/:end", reportController.DatePayTypeCollect)
+				report.GET("/privilegeCollect/:date", reportController.PrivilegeCollect)
+				report.GET("/privilegeByDate/:start/:end", reportController.PrivilegeByDate)
+				report.GET("/categoryCollect/:type/:date", reportController.CategoryCollect)
+				report.GET("/dateCategoryCollect/:type/:start/:end", reportController.DateCategoryCollect)
+				report.GET("/currentDishRank/:date", reportController.CurrentDishRank)
+				report.GET("/dishRankForDate/:start/:end", reportController.DishRankForDate)
+			}
+
+			messages := authAdmin.Group("/messages")
+			{
+				messages.GET("/page", messageController.Page)
+				messages.GET("/countUnread", messageController.CountUnread)
+				messages.PUT("/batch", messageController.BatchRead)
+				messages.PUT("/:id", messageController.Read)
 			}
 		}
 	}
@@ -185,6 +214,11 @@ func SetupRouter() *gin.Engine {
 		authUser := user.Group("")
 		authUser.Use(middleware.UserJWTAuth())
 		{
+			userCategory := authUser.Group("/category")
+			{
+				userCategory.GET("/list", categoryController.List)
+			}
+
 			addressBook := authUser.Group("/addressBook")
 			{
 				addressBook.POST("", userController.SaveAddress)
@@ -205,10 +239,23 @@ func SetupRouter() *gin.Engine {
 			userSetmeal := authUser.Group("/setmeal")
 			{
 				userSetmeal.GET("/list", userController.ListSetmeal)
+				userSetmeal.GET("/dish/:id", setmealController.GetByID)
+			}
+
+			userCommon := authUser.Group("/common")
+			{
+				userCommon.GET("/download", commonController.Download)
+			}
+
+			userShop := authUser.Group("/shop")
+			{
+				userShop.GET("/status", shopController.GetStatus)
+				userShop.GET("/phone", shopController.GetPhone)
 			}
 
 			shoppingCart := authUser.Group("/shoppingCart")
 			{
+				shoppingCart.POST("", shoppingCartController.Add)
 				shoppingCart.POST("/add", shoppingCartController.Add)
 				shoppingCart.GET("/list", shoppingCartController.List)
 				shoppingCart.DELETE("/clean", shoppingCartController.Clean)
@@ -222,11 +269,17 @@ func SetupRouter() *gin.Engine {
 			{
 				order.POST("/submit", orderController.Submit)
 				order.POST("/payment", orderController.Payment)
+				order.PUT("/payment", orderController.PaymentCompat)
 				order.GET("/list", orderController.UserList)
+				order.GET("/userPage", orderController.UserList)
+				order.GET("/historyOrders", orderController.UserList)
 				order.GET("/orderDetail/:id", orderController.UserDetail)
 				order.PUT("/cancel", orderController.UserCancel)
+				order.PUT("/cancel/:id", orderController.UserCancelByID)
 				order.POST("/remind", orderController.Remind)
+				order.GET("/reminder/:id", orderController.RemindByID)
 				order.POST("/again", orderController.Again)
+				order.POST("/repetition/:id", orderController.AgainByID)
 			}
 		}
 	}

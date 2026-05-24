@@ -73,7 +73,7 @@ func TestSetmealCRUD(t *testing.T) {
 	r.ServeHTTP(dishRec, dishReq)
 	jsonDecode(dishRec, &resp)
 	if resp.Code != 1 {
-		t.Fatalf("create dish failed, code: %d, message: %s", resp.Code, resp.Message)
+		t.Fatalf("create dish failed, code: %d, message: %s", resp.Code, resp.Msg)
 	}
 
 	var dishID int64
@@ -114,7 +114,7 @@ func TestSetmealCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -124,7 +124,7 @@ func TestSetmealCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("page failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("page failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 		var pd struct {
 			Records []struct {
@@ -150,7 +150,7 @@ func TestSetmealCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -160,7 +160,7 @@ func TestSetmealCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("list failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("list failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -170,7 +170,7 @@ func TestSetmealCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("toggle failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("toggle failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -180,7 +180,7 @@ func TestSetmealCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 

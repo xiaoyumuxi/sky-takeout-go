@@ -16,6 +16,9 @@ import (
 func JWTAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
+		if authHeader == "" {
+			authHeader = c.GetHeader("token")
+		}
 
 		if authHeader == "" {
 			response.Fail(c, errorcode.ErrUnauthorized)
@@ -23,13 +26,10 @@ func JWTAuth() gin.HandlerFunc {
 			return
 		}
 
-		if !strings.HasPrefix(authHeader, "Bearer ") {
-			response.Fail(c, errorcode.New(errorcode.CodeUnauthorized, "token格式错误"))
-			c.Abort()
-			return
+		tokenString := authHeader
+		if strings.HasPrefix(authHeader, "Bearer ") {
+			tokenString = strings.TrimPrefix(authHeader, "Bearer ")
 		}
-
-		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 
 		claims, err := jwtUtil.ParseToken(tokenString)
 		if err != nil {

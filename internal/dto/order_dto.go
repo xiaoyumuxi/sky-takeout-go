@@ -1,14 +1,14 @@
 package dto
 
 type OrderSubmitDTO struct {
-	AddressBookID         int64   `json:"addressBookId"`
-	PayMethod             int     `json:"payMethod"`
-	Remark                string  `json:"remark"`
-	EstimatedDeliveryTime *string `json:"estimatedDeliveryTime"`
-	DeliveryStatus        int     `json:"deliveryStatus"`
-	PackAmount            float64 `json:"packAmount"`
-	TablewareNumber       int     `json:"tablewareNumber"`
-	TablewareStatus       int     `json:"tablewareStatus"`
+	AddressBookID         int64   `json:"addressBookId" form:"addressBookId"`
+	PayMethod             int     `json:"payMethod" form:"payMethod"`
+	Remark                string  `json:"remark" form:"remark"`
+	EstimatedDeliveryTime *string `json:"estimatedDeliveryTime" form:"estimatedDeliveryTime"`
+	DeliveryStatus        int     `json:"deliveryStatus" form:"deliveryStatus"`
+	PackAmount            float64 `json:"packAmount" form:"packAmount"`
+	TablewareNumber       int     `json:"tablewareNumber" form:"tablewareNumber"`
+	TablewareStatus       int     `json:"tablewareStatus" form:"tablewareStatus"`
 }
 
 type OrderPageQueryDTO struct {
@@ -42,6 +42,6 @@ type OrderConfirmDTO struct {
 }
 
 type OrderPaymentDTO struct {
-	OrderNumber string `json:"orderNumber"`
-	PayMethod   int    `json:"payMethod"`
+	OrderNumber string `json:"orderNumber" form:"orderNumber"`
+	PayMethod   int    `json:"payMethod" form:"payMethod"`
 }

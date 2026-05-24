@@ -2,6 +2,8 @@ package controller
 
 import (
 	"fmt"
+	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -57,9 +59,7 @@ func (cc *CommonController) Upload(c *gin.Context) {
 		return
 	}
 
-	response.Success(c, gin.H{
-		"url": url,
-	})
+	response.Success(c, url)
 }
 
 // UploadBase64 处理 base64 图片上传
@@ -80,7 +80,29 @@ func (cc *CommonController) UploadBase64(c *gin.Context) {
 		return
 	}
 
-	response.Success(c, gin.H{
-		"url": url,
-	})
+	response.Success(c, url)
+}
+
+// Download 兼容原版前端 /common/download?name=xxx 图片预览接口。
+func (cc *CommonController) Download(c *gin.Context) {
+	name := c.Query("name")
+	if name == "" {
+		response.Error(c, "文件名不能为空")
+		return
+	}
+
+	if strings.HasPrefix(name, "http://") || strings.HasPrefix(name, "https://") {
+		c.Redirect(http.StatusFound, name)
+		return
+	}
+
+	name = strings.TrimPrefix(name, "/images/")
+	name = filepath.Base(name)
+	filePath := filepath.Join(config.Cfg.UploadDir, name)
+	if _, err := os.Stat(filePath); err != nil {
+		response.Error(c, "文件不存在")
+		return
+	}
+
+	c.File(filePath)
 }

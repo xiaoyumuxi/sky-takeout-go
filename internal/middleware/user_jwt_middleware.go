@@ -17,6 +17,12 @@ func UserJWTAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
+			authHeader = c.GetHeader("authentication")
+		}
+		if authHeader == "" {
+			authHeader = c.GetHeader("token")
+		}
+		if authHeader == "" {
 			response.Fail(c, errorcode.ErrUnauthorized)
 			c.Abort()
 			return

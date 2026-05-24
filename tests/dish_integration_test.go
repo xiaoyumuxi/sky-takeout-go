@@ -59,7 +59,7 @@ func TestDishCRUD(t *testing.T) {
 
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -70,7 +70,7 @@ func TestDishCRUD(t *testing.T) {
 
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("page failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("page failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 
 		var pd struct {
@@ -97,7 +97,7 @@ func TestDishCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -107,7 +107,7 @@ func TestDishCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("list failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("list failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -129,7 +129,7 @@ func TestDishCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("update failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("update failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -139,7 +139,7 @@ func TestDishCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("toggle failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("toggle failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -149,7 +149,7 @@ func TestDishCRUD(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 

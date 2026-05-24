@@ -42,3 +42,7 @@ func (sc *ShopController) SetStatus(c *gin.Context) {
 
 	response.Success(c, nil)
 }
+
+func (sc *ShopController) GetPhone(c *gin.Context) {
+	response.Success(c, "")
+}

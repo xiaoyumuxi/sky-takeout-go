@@ -64,7 +64,7 @@ func LoginAdmin() (string, error) {
 		msg := ""
 		var respMap map[string]interface{}
 		_ = json.Unmarshal(rec.Body.Bytes(), &respMap)
-		if m, ok := respMap["message"]; ok {
+		if m, ok := respMap["msg"]; ok {
 			msg = m.(string)
 		}
 		panic("admin login failed: " + msg)

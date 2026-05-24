@@ -306,6 +306,292 @@ func (s *ReportService) ExportExcel() (_ *excelize.File, err error) {
 	return f, nil
 }
 
+// === Chart APIs ===
+
+func (s *ReportService) GetAmountCollect(date string) (*vo.AmountCollectVO, error) {
+	payTotal, err := s.reportRepository.GetPaidAmountByDate(date)
+	if err != nil {
+		return nil, err
+	}
+	noPayTotal, err := s.reportRepository.GetUnpaidAmountByDate(date)
+	if err != nil {
+		return nil, err
+	}
+	personCount, err := s.reportRepository.GetPersonCountByDate(date)
+	if err != nil {
+		return nil, err
+	}
+	return &vo.AmountCollectVO{
+		PayTotal:    math.Round(payTotal*100) / 100,
+		NoPayTotal:  math.Round(noPayTotal*100) / 100,
+		TotalPerson: personCount,
+	}, nil
+}
+
+func (s *ReportService) GetDayCollect(begin, end string) (*vo.AmountCollectVO, error) {
+	// Aggregate over date range: sum all amounts, count distinct users
+	dates := buildDateList(begin, end)
+	var payTotal, noPayTotal float64
+	var totalPerson int64
+	for _, d := range dates {
+		pt, _ := s.reportRepository.GetPaidAmountByDate(d)
+		npt, _ := s.reportRepository.GetUnpaidAmountByDate(d)
+		pc, _ := s.reportRepository.GetPersonCountByDate(d)
+		payTotal += pt
+		noPayTotal += npt
+		totalPerson += pc
+	}
+	return &vo.AmountCollectVO{
+		PayTotal:    math.Round(payTotal*100) / 100,
+		NoPayTotal:  math.Round(noPayTotal*100) / 100,
+		TotalPerson: totalPerson,
+	}, nil
+}
+
+func (s *ReportService) GetHourCollect(dataType int, date string) (*vo.HourCollectVO, error) {
+	hours := make([]string, 0, 24)
+	for h := 0; h < 24; h++ {
+		hours = append(hours, fmt.Sprintf("%02d:00", h))
+	}
+
+	series := make([]float64, 24)
+	if dataType == 1 {
+		// 按金额
+		results, err := s.reportRepository.GetHourlyAmountByDate(date)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range results {
+			if r.Hour >= 0 && r.Hour < 24 {
+				series[r.Hour] = math.Round(r.Amount*100) / 100
+			}
+		}
+	} else {
+		// 按单数
+		results, err := s.reportRepository.GetHourlyCountByDate(date)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range results {
+			if r.Hour >= 0 && r.Hour < 24 {
+				series[r.Hour] = float64(r.Count)
+			}
+		}
+	}
+
+	return &vo.HourCollectVO{
+		Xaxis:  hours,
+		Series: series,
+	}, nil
+}
+
+func (s *ReportService) GetDayAmountCollect(dataType int, begin, end string) (*vo.HourCollectVO, error) {
+	// For date range, aggregate by day instead of hour
+	dates := buildDateList(begin, end)
+	if dates == nil {
+		return &vo.HourCollectVO{Xaxis: []string{}, Series: []float64{}}, nil
+	}
+
+	xaxis := make([]string, len(dates))
+	series := make([]float64, len(dates))
+	for i, d := range dates {
+		xaxis[i] = d
+		if dataType == 1 {
+			pt, err := s.reportRepository.GetPaidAmountByDate(d)
+			if err == nil {
+				series[i] = math.Round(pt*100) / 100
+			}
+		} else {
+			results, err := s.reportRepository.GetHourlyCountByDate(d)
+			if err == nil {
+				var total int64
+				for _, r := range results {
+					total += r.Count
+				}
+				series[i] = float64(total)
+			}
+		}
+	}
+
+	return &vo.HourCollectVO{
+		Xaxis:  xaxis,
+		Series: series,
+	}, nil
+}
+
+func (s *ReportService) GetPayTypeCollect(date string) ([]vo.PayTypeItemVO, error) {
+	results, err := s.reportRepository.GetPayMethodStatsByDate(date)
+	if err != nil {
+		return nil, err
+	}
+
+	var total float64
+	for _, r := range results {
+		total += r.Amount
+	}
+
+	items := make([]vo.PayTypeItemVO, 0, len(results))
+	for _, r := range results {
+		name := "微信"
+		if r.PayMethod == 2 {
+			name = "支付宝"
+		}
+		percent := 0.0
+		if total > 0 {
+			percent = math.Round(r.Amount/total*10000) / 100
+		}
+		items = append(items, vo.PayTypeItemVO{
+			Name:    name,
+			Percent: percent,
+			Value:   math.Round(r.Amount*100) / 100,
+		})
+	}
+
+	return items, nil
+}
+
+func (s *ReportService) GetDatePayTypeCollect(begin, end string) ([]vo.PayTypeItemVO, error) {
+	results, err := s.reportRepository.GetPayMethodStatsByDateRange(begin, end)
+	if err != nil {
+		return nil, err
+	}
+
+	var total float64
+	for _, r := range results {
+		total += r.Amount
+	}
+
+	items := make([]vo.PayTypeItemVO, 0, len(results))
+	for _, r := range results {
+		name := "微信"
+		if r.PayMethod == 2 {
+			name = "支付宝"
+		}
+		percent := 0.0
+		if total > 0 {
+			percent = math.Round(r.Amount/total*10000) / 100
+		}
+		items = append(items, vo.PayTypeItemVO{
+			Name:    name,
+			Percent: percent,
+			Value:   math.Round(r.Amount*100) / 100,
+		})
+	}
+
+	return items, nil
+}
+
+func (s *ReportService) GetPrivilegeCollect(date string) (*vo.PrivilegeVO, error) {
+	// 目前没有优惠相关数据表，返回空
+	return &vo.PrivilegeVO{DataList: []vo.PayTypeItemVO{}}, nil
+}
+
+func (s *ReportService) GetPrivilegeByDate(begin, end string) (*vo.PrivilegeVO, error) {
+	return &vo.PrivilegeVO{DataList: []vo.PayTypeItemVO{}}, nil
+}
+
+func (s *ReportService) GetCategoryCollect(dataType int, date string) ([]vo.PayTypeItemVO, error) {
+	results, err := s.reportRepository.GetCategorySalesByDate(date)
+	if err != nil {
+		return nil, err
+	}
+
+	var total float64
+	for _, r := range results {
+		if dataType == 1 {
+			total += r.Value
+		} else {
+			total += float64(r.Count)
+		}
+	}
+
+	items := make([]vo.PayTypeItemVO, 0, len(results))
+	for _, r := range results {
+		val := r.Value
+		if dataType != 1 {
+			val = float64(r.Count)
+		}
+		percent := 0.0
+		if total > 0 {
+			percent = math.Round(val/total*10000) / 100
+		}
+		items = append(items, vo.PayTypeItemVO{
+			Name:    r.Name,
+			Percent: percent,
+			Value:   math.Round(val*100) / 100,
+		})
+	}
+
+	return items, nil
+}
+
+func (s *ReportService) GetDateCategoryCollect(dataType int, begin, end string) ([]vo.PayTypeItemVO, error) {
+	results, err := s.reportRepository.GetCategorySalesByDateRange(begin, end)
+	if err != nil {
+		return nil, err
+	}
+
+	var total float64
+	for _, r := range results {
+		if dataType == 1 {
+			total += r.Value
+		} else {
+			total += float64(r.Count)
+		}
+	}
+
+	items := make([]vo.PayTypeItemVO, 0, len(results))
+	for _, r := range results {
+		val := r.Value
+		if dataType != 1 {
+			val = float64(r.Count)
+		}
+		percent := 0.0
+		if total > 0 {
+			percent = math.Round(val/total*10000) / 100
+		}
+		items = append(items, vo.PayTypeItemVO{
+			Name:    r.Name,
+			Percent: percent,
+			Value:   math.Round(val*100) / 100,
+		})
+	}
+
+	return items, nil
+}
+
+func (s *ReportService) GetCurrentDishRank(date string) (*vo.HourCollectVO, error) {
+	results, err := s.reportRepository.GetDishRankingByDate(date)
+	if err != nil {
+		return nil, err
+	}
+
+	xaxis := make([]string, len(results))
+	series := make([]float64, len(results))
+	for i, r := range results {
+		xaxis[i] = r.Name
+		series[i] = math.Round(r.Total*100) / 100
+	}
+
+	return &vo.HourCollectVO{Xaxis: xaxis, Series: series}, nil
+}
+
+func (s *ReportService) GetDishRankForDate(begin, end string) (*vo.HourCollectVO, error) {
+	results, err := s.reportRepository.GetDishRankingByDateRange(begin, end)
+	if err != nil {
+		return nil, err
+	}
+
+	xaxis := make([]string, len(results))
+	series := make([]float64, len(results))
+	for i, r := range results {
+		xaxis[i] = r.Name
+		series[i] = math.Round(r.Total*100) / 100
+	}
+
+	return &vo.HourCollectVO{Xaxis: xaxis, Series: series}, nil
+}
+
 func buildDateList(begin, end string) []string {
 	beginTime, err := time.Parse("2006-01-02", begin)
 	if err != nil {

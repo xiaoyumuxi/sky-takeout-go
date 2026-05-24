@@ -14,9 +14,9 @@ import (
 func itoa(id int64) string { return fmt.Sprintf("%d", id) }
 
 type apiResponse struct {
-	Code    int             `json:"code"`
-	Message string          `json:"message"`
-	Data    json.RawMessage `json:"data"`
+	Code int             `json:"code"`
+	Msg  string          `json:"msg"`
+	Data json.RawMessage `json:"data"`
 }
 
 func loginAdmin() string {
@@ -138,7 +138,7 @@ func TestEmployeeLogin(t *testing.T) {
 		jsonDecode(rec, &resp)
 
 		if resp.Code != 1 {
-			t.Fatalf("expected code 1, got %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("expected code 1, got %d, message: %s", resp.Code, resp.Msg)
 		}
 
 		var loginData struct {
@@ -177,7 +177,7 @@ func TestEmployeePage(t *testing.T) {
 	var resp apiResponse
 	jsonDecode(rec, &resp)
 	if resp.Code != 1 {
-		t.Fatalf("expected code 1, got %d, message: %s", resp.Code, resp.Message)
+		t.Fatalf("expected code 1, got %d, message: %s", resp.Code, resp.Msg)
 	}
 
 	var pageData struct {
@@ -209,7 +209,7 @@ func TestEmployeeCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("save failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -247,7 +247,7 @@ func TestEmployeeCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("get failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -267,7 +267,7 @@ func TestEmployeeCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("update failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("update failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -279,7 +279,7 @@ func TestEmployeeCRUD(t *testing.T) {
 		var resp apiResponse
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("delete failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 }
@@ -327,7 +327,7 @@ func TestEmployeeStatusToggle(t *testing.T) {
 	var toggleResp apiResponse
 	jsonDecode(toggleRec, &toggleResp)
 	if toggleResp.Code != 1 {
-		t.Fatalf("toggle failed, code: %d, message: %s", toggleResp.Code, toggleResp.Message)
+		t.Fatalf("toggle failed, code: %d, message: %s", toggleResp.Code, toggleResp.Msg)
 	}
 
 	// Verify changed
@@ -361,7 +361,7 @@ func TestEmployeeCurrent(t *testing.T) {
 	var resp apiResponse
 	jsonDecode(rec, &resp)
 	if resp.Code != 1 {
-		t.Fatalf("current failed, code: %d, message: %s", resp.Code, resp.Message)
+		t.Fatalf("current failed, code: %d, message: %s", resp.Code, resp.Msg)
 	}
 
 	var empData struct {

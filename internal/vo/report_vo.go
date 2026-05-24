@@ -49,3 +49,30 @@ type Top10ReportVO struct {
 	NameList   string `json:"nameList"`
 	NumberList string `json:"numberList"`
 }
+
+// === Chart (经营报表 — 日/周/月报) ===
+
+// AmountCollectVO 实收/未收/就餐人数
+type AmountCollectVO struct {
+	PayTotal    float64 `json:"payTotal"`
+	NoPayTotal  float64 `json:"noPayTotal"`
+	TotalPerson int64   `json:"totalPerson"`
+}
+
+// HourCollectVO 时段销售趋势 xaxis / series
+type HourCollectVO struct {
+	Xaxis  []string  `json:"xaxis"`
+	Series []float64 `json:"series"`
+}
+
+// PayTypeItemVO 支付类型或分类占比
+type PayTypeItemVO struct {
+	Name    string  `json:"name"`
+	Percent float64 `json:"percent"`
+	Value   float64 `json:"value"`
+}
+
+// PrivilegeVO 优惠指标
+type PrivilegeVO struct {
+	DataList []PayTypeItemVO `json:"dataList"`
+}

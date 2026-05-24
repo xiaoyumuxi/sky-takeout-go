@@ -110,7 +110,7 @@ func TestOrderFlow(t *testing.T) {
 	r.ServeHTTP(addrRec, addrReq)
 	jsonDecode(addrRec, &resp)
 	if resp.Code != 1 {
-		t.Fatalf("create address failed, code: %d, message: %s", resp.Code, resp.Message)
+		t.Fatalf("create address failed, code: %d, message: %s", resp.Code, resp.Msg)
 	}
 
 	var addressBookID int64
@@ -141,7 +141,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(cartRec, cartReq)
 		jsonDecode(cartRec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("add to cart failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("add to cart failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 
 		orderBody := map[string]interface{}{
@@ -180,7 +180,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("admin page query failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("admin page query failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -190,7 +190,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("admin get detail failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("admin get detail failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -200,7 +200,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("user list failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("user list failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -210,7 +210,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("user get detail failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("user get detail failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -237,7 +237,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(payRec, payReq)
 		jsonDecode(payRec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("payment failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("payment failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -248,7 +248,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("confirm failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("confirm failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -258,7 +258,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("delivery failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("delivery failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -268,7 +268,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("complete failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("complete failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -278,7 +278,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("statistics failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("statistics failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -294,7 +294,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(cartRec, cartReq)
 		jsonDecode(cartRec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("add to cart failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("add to cart failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 
 		orderBody := map[string]interface{}{
@@ -327,7 +327,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(cancelRec, cancelReq)
 		jsonDecode(cancelRec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("cancel failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("cancel failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -339,7 +339,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("remind failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("remind failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
@@ -351,7 +351,7 @@ func TestOrderFlow(t *testing.T) {
 		r.ServeHTTP(rec, req)
 		jsonDecode(rec, &resp)
 		if resp.Code != 1 {
-			t.Fatalf("again failed, code: %d, message: %s", resp.Code, resp.Message)
+			t.Fatalf("again failed, code: %d, message: %s", resp.Code, resp.Msg)
 		}
 	})
 
