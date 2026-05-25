@@ -39,15 +39,32 @@ func (s *AddressBookService) Save(req dto.AddressBookDTO, userID int64) error {
 }
 
 func (s *AddressBookService) List(userID int64) ([]model.AddressBook, error) {
-	return s.addressBookRepository.ListByUserID(userID)
+	addresses, err := s.addressBookRepository.ListByUserID(userID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range addresses {
+		addresses[i].Sex = normalizeAddressSexForClient(addresses[i].Sex)
+	}
+	return addresses, nil
 }
 
 func (s *AddressBookService) GetByID(id int64, userID int64) (*model.AddressBook, error) {
-	return s.addressBookRepository.FindByIDAndUserID(id, userID)
+	address, err := s.addressBookRepository.FindByIDAndUserID(id, userID)
+	if err != nil {
+		return nil, err
+	}
+	address.Sex = normalizeAddressSexForClient(address.Sex)
+	return address, nil
 }
 
 func (s *AddressBookService) GetDefault(userID int64) (*model.AddressBook, error) {
-	return s.addressBookRepository.FindDefaultByUserID(userID)
+	address, err := s.addressBookRepository.FindDefaultByUserID(userID)
+	if err != nil {
+		return nil, err
+	}
+	address.Sex = normalizeAddressSexForClient(address.Sex)
+	return address, nil
 }
 
 func (s *AddressBookService) Update(req dto.AddressBookDTO, userID int64) error {
@@ -116,8 +133,9 @@ func buildAddressBook(req dto.AddressBookDTO, userID int64) (*model.AddressBook,
 		return nil, errors.New("手机号格式错误")
 	}
 
-	if req.Sex != "" && req.Sex != "男" && req.Sex != "女" {
-		return nil, errors.New("性别格式错误")
+	sex, err := normalizeAddressSexInput(req.Sex)
+	if err != nil {
+		return nil, err
 	}
 
 	detail := strings.TrimSpace(req.Detail)
@@ -133,7 +151,7 @@ func buildAddressBook(req dto.AddressBookDTO, userID int64) (*model.AddressBook,
 	return &model.AddressBook{
 		UserID:       userID,
 		Consignee:    consignee,
-		Sex:          req.Sex,
+		Sex:          sex,
 		Phone:        phone,
 		ProvinceCode: strings.TrimSpace(req.ProvinceCode),
 		ProvinceName: strings.TrimSpace(req.ProvinceName),
@@ -142,7 +160,31 @@ func buildAddressBook(req dto.AddressBookDTO, userID int64) (*model.AddressBook,
 		DistrictCode: strings.TrimSpace(req.DistrictCode),
 		DistrictName: strings.TrimSpace(req.DistrictName),
 		Detail:       detail,
-		Label:        strings.TrimSpace(req.Label),
+		Label:        strings.TrimSpace(valueToString(req.Label)),
 		IsDefault:    isDefault,
 	}, nil
+}
+
+func normalizeAddressSexInput(sex string) (string, error) {
+	value := strings.TrimSpace(sex)
+	switch value {
+	case "", "0", "男":
+		return "0", nil
+	case "1", "女":
+		return "1", nil
+	default:
+		return "", errors.New("性别格式错误")
+	}
+}
+
+func normalizeAddressSexForClient(sex string) string {
+	value := strings.TrimSpace(sex)
+	switch value {
+	case "男":
+		return "0"
+	case "女":
+		return "1"
+	default:
+		return value
+	}
 }

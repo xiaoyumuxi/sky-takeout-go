@@ -201,7 +201,7 @@ type SalesRanking struct {
 func (r *ReportRepository) GetTop10ByDateRange(begin, end string) ([]SalesRanking, error) {
 	var results []SalesRanking
 	err := r.db.Table("order_detail").
-		Select("name, SUM(number) AS total").
+		Select("order_detail.name, SUM(order_detail.number) AS total").
 		Joins("JOIN orders ON orders.id = order_detail.order_id").
 		Where("orders.status = 5 AND DATE(orders.order_time) BETWEEN ? AND ?", begin, end).
 		Group("order_detail.name").
@@ -350,10 +350,10 @@ type DishSalesRanking struct {
 func (r *ReportRepository) GetDishRankingByDate(date string) ([]DishSalesRanking, error) {
 	var results []DishSalesRanking
 	err := r.db.Table("order_detail").
-		Select("name, SUM(amount) AS total, SUM(number) AS count").
+		Select("order_detail.name, SUM(order_detail.amount) AS total, SUM(order_detail.number) AS count").
 		Joins("JOIN orders ON orders.id = order_detail.order_id").
 		Where("DATE(orders.order_time) = ? AND orders.status = 5", date).
-		Group("name").
+		Group("order_detail.name").
 		Order("total DESC").
 		Limit(20).
 		Scan(&results).Error
@@ -363,10 +363,10 @@ func (r *ReportRepository) GetDishRankingByDate(date string) ([]DishSalesRanking
 func (r *ReportRepository) GetDishRankingByDateRange(begin, end string) ([]DishSalesRanking, error) {
 	var results []DishSalesRanking
 	err := r.db.Table("order_detail").
-		Select("name, SUM(amount) AS total, SUM(number) AS count").
+		Select("order_detail.name, SUM(order_detail.amount) AS total, SUM(order_detail.number) AS count").
 		Joins("JOIN orders ON orders.id = order_detail.order_id").
 		Where("DATE(orders.order_time) BETWEEN ? AND ? AND orders.status = 5", begin, end).
-		Group("name").
+		Group("order_detail.name").
 		Order("total DESC").
 		Limit(20).
 		Scan(&results).Error
