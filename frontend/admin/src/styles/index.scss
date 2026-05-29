@@ -1,0 +1,81 @@
+@use './variables' as *;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'PingFang SC', 'Helvetica Neue', Helvetica, 'Microsoft YaHei', Arial, sans-serif;
+  color: $text-main;
+  background: $page-bg;
+  font-size: 14px;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+// 覆盖 Element Plus 主色为苍穹外卖橙色。
+:root {
+  --el-color-primary: #{$primary};
+  --el-color-primary-light-3: #{$primary-hover};
+  --el-color-primary-dark-2: #{$primary-active};
+}
+
+// 主按钮文字用深色，贴合原版橙底黑字。
+.el-button--primary {
+  --el-button-text-color: #{$text-main};
+  --el-button-hover-text-color: #{$text-main};
+  font-weight: 500;
+}
+
+// 通用页面容器
+.app-container {
+  padding: 20px;
+}
+
+.table-bar {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.table-bar .right {
+  margin-left: auto;
+}
+
+// 列表页状态文字
+.status-text {
+  &.enabled {
+    color: $green;
+  }
+  &.disabled {
+    color: $red;
+  }
+}
+
+.page-list {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+// 操作列文字按钮
+.op-edit {
+  color: $blue;
+}
+.op-del {
+  color: $red;
+}
