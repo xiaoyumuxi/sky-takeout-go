@@ -1,3 +1,7 @@
 .idea
 
-sky-take-out-vue3/node_modules
+# 上传目录与构建产物
+uploads/
+*.exe
+
+# 前端依赖与产物由各自目录的 .gitignore 管理

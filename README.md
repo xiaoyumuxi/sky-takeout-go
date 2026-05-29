@@ -2,7 +2,8 @@
 
 苍穹外卖 Go 语言实现，基于 Gin + GORM + PostgreSQL + Redis。
 
-前端基于 Vue 2 + TypeScript（vue-typescript-admin-template）。
+- 管理端前端：Vue 3 + Vite + Element Plus + TypeScript（`frontend/admin`）
+- 用户端前端：uni-app(Vue3) 微信小程序 + TypeScript（`frontend/user`）
 
 ## 技术栈
 
@@ -47,47 +48,73 @@ go run main.go
 docker compose up -d
 ```
 
-### 前端启动（开发环境）
+### 前端启动（管理端，开发环境）
 
 ```bash
-# 需要 Node.js 16+（Node 17+ 需设置 OpenSSL 兼容）
-cd frontend/vue
+# 需要 Node.js 18+
+cd frontend/admin
 npm install
-NODE_OPTIONS=--openssl-legacy-provider npm run serve
+npm run dev
 ```
 
-前端默认代理 `/api` 请求到 `http://localhost:8080`（后端地址），启动后访问 `http://localhost:8082`。
+管理端开发服务器监听 `http://localhost:8082`，并将 `/admin`、`/images`、`/ws` 代理到后端 `http://localhost:8080`。启动前请确保后端服务已运行。
 
-> **注意**: Node.js 17+ 需设置 `NODE_OPTIONS=--openssl-legacy-provider` 环境变量以兼容 webpack 4。
+详见 `frontend/admin/README.md`。
+
+### 前端启动（用户端，开发环境）
+
+```bash
+# 需要 Node.js 18+
+cd frontend/user
+npm install
+npm run dev:h5            # 浏览器联调，监听 8083
+# 或编译微信小程序：npm run dev:mp-weixin，再用微信开发者工具导入 dist/dev/mp-weixin
+```
+
+用户端（uni-app 微信小程序）H5 模式监听 `http://localhost:8083`，代理 `/user`、`/images` 到后端。详见 `frontend/user/README.md`。
 
 ## 项目结构
 
+按功能/领域分包（package-by-feature）。每个领域包内自带模型、数据访问、业务逻辑与 HTTP 接口；横切基础设施统一收敛到 `platform`，依赖装配集中在 `server`。
+
 ```
-├── main.go                          # 入口
+├── main.go                          # 入口：加载配置 → 连接 → 装配 server → 运行
 ├── db/
 │   └── migration.sql                # 数据库建表与种子数据
-├── frontend/vue/                    # Vue 2 + TypeScript 前端
+├── frontend/admin/                  # Vue 3 + Vite + Element Plus 管理端
+├── frontend/user/                   # uni-app(Vue3) 微信小程序用户端
 ├── internal/
-│   ├── config/                      # 配置读取
-│   ├── controller/                  # 控制器层
-│   ├── database/                    # 数据库/Redis 连接
-│   ├── dto/                         # 请求参数
-│   ├── middleware/                   # 中间件（JWT、日志）
-│   ├── model/                       # 数据模型
-│   ├── repository/                  # 数据访问层
-│   ├── router/                      # 路由注册
-│   ├── service/                     # 业务逻辑层
-│   ├── utils/                       # 工具包
-│   │   ├── errorcode/               # 错误码
-│   │   ├── jwt/                     # JWT 工具
-│   │   ├── password/                # 密码加密
-│   │   ├── response/                # 统一响应
-│   │   └── storage/                 # 文件存储
-│   ├── vo/                          # 响应结构
-│   └── ws/                          # WebSocket
+│   ├── platform/                    # 横切基础设施（无业务逻辑）
+│   │   ├── config/                  # 配置读取（显式 Load，非全局单例）
+│   │   ├── database/                # PostgreSQL / Redis 连接（返回 error，注入使用）
+│   │   ├── web/                     # 统一响应、错误码、分页、中间件、JSON 兼容类型
+│   │   ├── auth/                    # JWT 签发/解析 + 鉴权中间件
+│   │   ├── password/                # bcrypt 密码加密
+│   │   ├── storage/                 # 文件存储抽象（Local / S3）
+│   │   └── ws/                      # WebSocket Hub
+│   ├── employee/                    # 员工领域
+│   ├── category/                    # 分类领域
+│   ├── dish/                        # 菜品领域
+│   ├── setmeal/                     # 套餐领域
+│   ├── cart/                        # 购物车领域
+│   ├── user/                        # 用户与地址簿领域
+│   ├── order/                       # 订单领域
+│   ├── shop/                        # 店铺状态领域
+│   ├── report/                      # 数据统计领域
+│   ├── message/                     # 系统消息（占位）
+│   ├── common/                      # 通用文件上传/下载
+│   ├── server/                      # 依赖装配 + 路由注册（组合根）
+│   └── test/                        # 集成测试辅助
 ├── http/                            # HTTP 测试文件
 └── tests/                           # 集成测试
 ```
+
+每个领域包通常包含：
+- `<domain>.go`：领域模型 + 请求/响应类型
+- `store.go`：数据访问（`*gorm.DB`，方法首参 `context.Context`）
+- `service.go`：业务逻辑（依赖通过小接口在消费方定义）
+- `handler.go`：gin 处理函数
+- `routes.go`：路由注册
 
 ## 环境变量
 
@@ -133,5 +160,9 @@ NODE_OPTIONS=--openssl-legacy-provider npm run serve
 ## 运行测试
 
 ```bash
-go test ./internal/utils/...
+# 单元测试（无需数据库）
+go test ./internal/platform/...
+
+# 集成测试（需 PostgreSQL + Redis）
+go test -tags=integration ./tests/...
 ```
