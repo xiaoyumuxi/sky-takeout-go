@@ -39,4 +39,4 @@ jobs:
         run: go build ./...
 
       - name: Test
-        run: go test ./internal/utils/... -count=1
+        run: go test ./internal/platform/... -count=1

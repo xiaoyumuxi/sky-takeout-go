@@ -1,0 +1,35 @@
+{
+  "name": "苍穹外卖",
+  "appid": "",
+  "description": "苍穹外卖用户端",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "app-plus": {
+    "usingComponents": true,
+    "splashscreen": { "alwaysShowBeforeRender": true, "waiting": true, "autoclose": true, "delay": 0 },
+    "modules": {},
+    "distribute": {
+      "android": { "permissions": [] },
+      "ios": {},
+      "sdkConfigs": {}
+    }
+  },
+  "quickapp": {},
+  "mp-weixin": {
+    "appid": "",
+    "setting": { "urlCheck": false, "es6": true, "minified": true },
+    "usingComponents": true
+  },
+  "h5": {
+    "title": "苍穹外卖",
+    "devServer": {
+      "port": 8083,
+      "proxy": {
+        "/user": { "target": "http://localhost:8080", "changeOrigin": true },
+        "/images": { "target": "http://localhost:8080", "changeOrigin": true }
+      }
+    }
+  },
+  "vueVersion": "3"
+}
